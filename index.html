@@ -1038,6 +1038,8 @@ function doPost(e) {
         let cardPemulangDataUrl = '';
         const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwUrv2aFsH4DPQvxYiHoNgDZwOw_9byxEDlEmlPM9Ooya4EOdjzWXEwaIgvDxYZ6WSwSg/exec';
         let googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
+        let autoSyncIntervalId = null;
+        let lastSyncTimeStr = '';
 
         /**
          * Pengurusan Kanvas Tandatangan Digital (Sokongan Tetikus, Sentuhan, Eksport & Import Imej)
@@ -1402,10 +1404,23 @@ function doPost(e) {
             const statusEl = document.getElementById('connectionStatus');
             if (!statusEl) return;
             if (connected) {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">Google Sheet Disambung</strong>`;
+                const syncNote = lastSyncTimeStr ? ` (${lastSyncTimeStr})` : ' (Auto-Sync 1 Minit)';
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">Google Sheet Disambung</strong><span class="text-slate-400 text-[11px]">${syncNote}</span>`;
             } else {
                 statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif`;
             }
+        }
+
+        function startAutoSyncTimer() {
+            if (autoSyncIntervalId) {
+                clearInterval(autoSyncIntervalId);
+            }
+            // Segerak automatik dari Google Sheet setiap 1 minit (60,000 ms)
+            autoSyncIntervalId = setInterval(() => {
+                if (googleSheetWebhookUrl && !document.hidden) {
+                    fetchRecordsFromGoogleSheet(false);
+                }
+            }, 60000);
         }
 
         window.fetchRecordsFromGoogleSheet = async function(notify = false) {
@@ -1431,6 +1446,8 @@ function doPost(e) {
                         }
                     });
                     allRecords = Array.from(mapById.values());
+                    lastSyncTimeStr = 'Segerak: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSheetConnectionBadge(true);
                     document.getElementById('recordCountBadge').textContent = allRecords.length;
                     renderRecordsList();
                     if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
@@ -2409,9 +2426,9 @@ function doPost(e) {
                 }
             });
         });
-
-        // Mulakan sambungan pangkalan data
+        // Mulakan sambungan pangkalan data & penyegerakan automatik setiap 1 minit
         updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+        startAutoSyncTimer();
         initFirebase();
 
         // Perlindungan Sumber Kod & Sekatan Developer Tools / Inspect Element
