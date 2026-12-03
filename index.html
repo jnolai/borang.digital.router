@@ -330,11 +330,11 @@
         
         <!-- 1. Kepala Borang -->
         <header class="text-center mb-4">
-            <!-- Jata / Emblem Rasmi DBKL (Imej Rasmi + Sandaran SVG Terperinci) -->
+            <!-- Jata / Emblem Rasmi DBKL (Menggunakan fail logo.png di GitHub sebagai sumber utama) -->
             <div class="flex flex-col items-center justify-center mb-2 relative group">
                 <div id="logoWrapper" class="w-24 h-24 flex items-center justify-center">
-                    <img id="customLogoImg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="this.classList.add('hidden'); document.getElementById('defaultDbklEmblem').classList.remove('hidden');">
-                    <!-- SVG Jata Rasmi DBKL Terperinci (Sandaran Luar Talian) -->
+                    <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
+                    <!-- SVG Jata Rasmi DBKL (Sandaran hanya jika fail logo.png tiada & luar talian) -->
                     <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-24 h-24" xmlns="http://www.w3.org/2000/svg">
                         <!-- Kepala Harimau di atas -->
                         <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
@@ -1556,7 +1556,7 @@ function doPost(e) {
             document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
             document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
 
-            // Pulihkan logo jika ada, atau kembalikan ke logo rasmi lalai DBKL
+            // Pulihkan logo jika ada, atau kembalikan ke fail logo.png di GitHub
             const customImg = document.getElementById('customLogoImg');
             const defaultSvg = document.getElementById('defaultDbklEmblem');
             if (record.customLogo) {
@@ -1566,7 +1566,7 @@ function doPost(e) {
                 defaultSvg.classList.add('hidden');
             } else {
                 customLogoDataUrl = '';
-                customImg.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';
+                customImg.src = 'logo.png';
                 customImg.classList.remove('hidden');
                 defaultSvg.classList.add('hidden');
             }
