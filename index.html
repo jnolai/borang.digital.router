@@ -898,7 +898,8 @@ ZTE 5G</textarea>
   if (lastRow &lt;= 1) {
     return ContentService.createTextOutput(JSON.stringify({ records: [] })).setMimeType(ContentService.MimeType.JSON);
   }
-  var data = sheet.getRange(2, 1, lastRow - 1, 22).getValues();
+  var maxCols = Math.max(sheet.getLastColumn(), 28);
+  var data = sheet.getRange(2, 1, lastRow - 1, maxCols).getValues();
   var records = data.map(function(r) {
     return {
       id: String(r[0] || ""),
@@ -923,6 +924,16 @@ ZTE 5G</textarea>
       namaPemulang: String(r[19] || ""),
       tarikhPemulang: formatDateVal(r[20]),
       ulasanUmkm: String(r[21] || ""),
+      idCards: {
+        penerima: String(r[22] || ""),
+        pemulang: String(r[23] || "")
+      },
+      signatures: {
+        sigPenerima: String(r[24] || ""),
+        sigUmkmTerima: String(r[25] || ""),
+        sigPemulang: String(r[26] || ""),
+        sigUmkmPulang: String(r[27] || "")
+      },
       source: "GoogleSheet"
     };
   });
@@ -935,6 +946,23 @@ function formatDateVal(val) {
     return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
   }
   return String(val);
+}
+
+function saveBase64ToDrive(base64DataUrl, fileName) {
+  if (!base64DataUrl || base64DataUrl.indexOf("data:image") !== 0) return base64DataUrl || "";
+  try {
+    var parts = base64DataUrl.split(",");
+    var mimeType = parts[0].match(/:(.*?);/)[1];
+    var bytes = Utilities.base64Decode(parts[1]);
+    var blob = Utilities.newBlob(bytes, mimeType, fileName);
+    var folders = DriveApp.getFoldersByName("UMKB_ROUTER_LAMPIRAN");
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder("UMKB_ROUTER_LAMPIRAN");
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return "https://lh3.googleusercontent.com/d/" + file.getId();
+  } catch (err) {
+    return base64DataUrl.length &lt; 45000 ? base64DataUrl : "";
+  }
 }
 
 function doPost(e) {
@@ -957,18 +985,31 @@ function doPost(e) {
     "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT &amp; BAHAGIAN", "JABATAN",
     "PERANTI", "MODEL", "IMEI", "TAGGING ID", "S/N", "NO PUK", "SIM KAD NO",
     "NAMA PEMOHON", "JAWATAN &amp; GRED", "NO GAJI", "TUJUAN KEGUNAAN", "NO TELEFON",
-    "TARIKH PINJAM", "TARIKH PULANG", "NAMA PEMULANG", "TARIKH PEMULANG", "ULASAN UMKB"
+    "TARIKH PINJAM", "TARIKH PULANG", "NAMA PEMULANG", "TARIKH PEMULANG", "ULASAN UMKB",
+    "KAD PEKERJA PENERIMA", "KAD PEKERJA PEMULANG",
+    "TT PENERIMA", "TT UMKB TERIMA", "TT PEMULANG", "TT UMKB PULANG"
   ];
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#e2e8f0");
   }
+  var cards = data.idCards || {};
+  var sigs = data.signatures || {};
+  var recTag = (data.recordId || "REC") + "_" + (data.noGaji || "STAFF");
+  var cardPenerimaUrl = saveBase64ToDrive(cards.penerima, recTag + "_KAD_PENERIMA.jpg");
+  var cardPemulangUrl = saveBase64ToDrive(cards.pemulang, recTag + "_KAD_PEMULANG.jpg");
+  var sig1Url = saveBase64ToDrive(sigs.sigPenerima, recTag + "_TT_PENERIMA.png");
+  var sig2Url = saveBase64ToDrive(sigs.sigUmkmTerima, recTag + "_TT_UMKB_TERIMA.png");
+  var sig3Url = saveBase64ToDrive(sigs.sigPemulang, recTag + "_TT_PEMULANG.png");
+  var sig4Url = saveBase64ToDrive(sigs.sigUmkmPulang, recTag + "_TT_UMKB_PULANG.png");
+
   var rowValues = [
     data.recordId || "", new Date().toLocaleString("ms-MY"), data.status, data.unitBahagian, data.jabatan,
     (data.perantiNama || "").replace(/\n/g, " "), data.devModel, "'" + (data.devImei || ""), data.devTagging,
     "'" + (data.devSn || ""), "'" + (data.devPuk || ""), "'" + (data.devSim || ""),
     data.namaPemohon, data.jawatanGred, data.noGaji, data.tujuanKegunaan, "'" + (data.noTelefon || ""),
-    data.tarikhPinjam, data.tarikhPulang, data.namaPemulang, data.tarikhPemulang, data.ulasanUmkm
+    data.tarikhPinjam, data.tarikhPulang, data.namaPemulang, data.tarikhPemulang, data.ulasanUmkm,
+    cardPenerimaUrl, cardPemulangUrl, sig1Url, sig2Url, sig3Url, sig4Url
   ];
   var lastRow = sheet.getLastRow();
   if (data.recordId &amp;&amp; lastRow &gt; 1) {
@@ -1156,6 +1197,9 @@ function doPost(e) {
                 this.hasDrawn = true;
                 const rect = this.canvas.getBoundingClientRect();
                 const img = new Image();
+                if (dataUrl.startsWith('http')) {
+                    img.crossOrigin = 'anonymous';
+                }
                 img.onload = () => {
                     const targetW = rect.width || 320;
                     const targetH = rect.height || 110;
@@ -1467,7 +1511,17 @@ function doPost(e) {
                         if (!sheetRec.id) return;
                         const existing = mapById.get(sheetRec.id);
                         if (existing) {
-                            mapById.set(sheetRec.id, { ...existing, ...sheetRec });
+                            const mergedCards = {
+                                penerima: (sheetRec.idCards && sheetRec.idCards.penerima) || (existing.idCards && existing.idCards.penerima) || '',
+                                pemulang: (sheetRec.idCards && sheetRec.idCards.pemulang) || (existing.idCards && existing.idCards.pemulang) || ''
+                            };
+                            const mergedSigs = {
+                                sigPenerima: (sheetRec.signatures && sheetRec.signatures.sigPenerima) || (existing.signatures && existing.signatures.sigPenerima) || '',
+                                sigUmkmTerima: (sheetRec.signatures && sheetRec.signatures.sigUmkmTerima) || (existing.signatures && existing.signatures.sigUmkmTerima) || '',
+                                sigPemulang: (sheetRec.signatures && sheetRec.signatures.sigPemulang) || (existing.signatures && existing.signatures.sigPemulang) || '',
+                                sigUmkmPulang: (sheetRec.signatures && sheetRec.signatures.sigUmkmPulang) || (existing.signatures && existing.signatures.sigUmkmPulang) || ''
+                            };
+                            mapById.set(sheetRec.id, { ...existing, ...sheetRec, idCards: mergedCards, signatures: mergedSigs });
                         } else {
                             mapById.set(sheetRec.id, sheetRec);
                         }
@@ -1836,7 +1890,7 @@ function doPost(e) {
             }
         };
 
-        // Fungsi Muat Naik / Ambil Gambar Kad Pekerja (Dengan Pemampatan Automatik untuk Firestore)
+        // Fungsi Muat Naik / Ambil Gambar Kad Pekerja (Dengan Pemampatan Automatik untuk Pangkalan Data & Google Sheet)
         window.handleIdCardUpload = function(event, role) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1845,7 +1899,7 @@ function doPost(e) {
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 650;
+                    const maxDim = 420;
                     let width = img.width;
                     let height = img.height;
 
@@ -1865,7 +1919,7 @@ function doPost(e) {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
                     setIdCardPreview(role, compressedDataUrl);
                     showToast(`Gambar Kad Pekerja (${role === 'penerima' ? 'Penerima' : 'Pemulang'}) berjaya dimuat naik.`);
                 };
@@ -2376,10 +2430,8 @@ function doPost(e) {
         async function syncRecordToGoogleSheet(data) {
             if (!googleSheetWebhookUrl) return false;
             try {
-                // Hantar data teks borang (tanpa imej base64 besar) ke Google Apps Script Web App
+                // Sertakan gambar Kad Pekerja (Penerima & Pemulang) dan Tandatangan Digital dalam penghantaran ke Google Sheet
                 const payload = { ...data };
-                delete payload.signatures;
-                delete payload.idCards;
                 delete payload.customLogo;
 
                 await fetch(googleSheetWebhookUrl, {
