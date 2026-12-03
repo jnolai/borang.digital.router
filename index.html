@@ -903,13 +903,58 @@ ZTE 5G</textarea>
                         <li>Tetapkan <em>Execute as</em>: <strong>Me</strong> dan <em>Who has access</em>: <strong>Anyone</strong>, kemudian salin <strong>Web app URL</strong> ke ruangan di atas.</li>
                     </ol>
                     <div class="mt-2 relative">
-                        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-normal">function doPost(e) {
+                        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-normal">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var lastRow = sheet.getLastRow();
+  if (lastRow &lt;= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ records: [] })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var data = sheet.getRange(2, 1, lastRow - 1, 22).getValues();
+  var records = data.map(function(r) {
+    return {
+      id: String(r[0] || ""),
+      updatedAtStr: String(r[1] || ""),
+      status: String(r[2] || "Sedang Dipinjam"),
+      unitBahagian: String(r[3] || ""),
+      jabatan: String(r[4] || ""),
+      perantiNama: String(r[5] || ""),
+      devModel: String(r[6] || ""),
+      devImei: String(r[7] || "").replace(/^'/, ""),
+      devTagging: String(r[8] || ""),
+      devSn: String(r[9] || "").replace(/^'/, ""),
+      devPuk: String(r[10] || "").replace(/^'/, ""),
+      devSim: String(r[11] || "").replace(/^'/, ""),
+      namaPemohon: String(r[12] || ""),
+      jawatanGred: String(r[13] || ""),
+      noGaji: String(r[14] || ""),
+      tujuanKegunaan: String(r[15] || ""),
+      noTelefon: String(r[16] || "").replace(/^'/, ""),
+      tarikhPinjam: formatDateVal(r[17]),
+      tarikhPulang: formatDateVal(r[18]),
+      namaPemulang: String(r[19] || ""),
+      tarikhPemulang: formatDateVal(r[20]),
+      ulasanUmkm: String(r[21] || ""),
+      source: "GoogleSheet"
+    };
+  });
+  return ContentService.createTextOutput(JSON.stringify({ records: records.reverse() })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function formatDateVal(val) {
+  if (!val) return "";
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  }
+  return String(val);
+}
+
+function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents);
   var headers = [
-    "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT & BAHAGIAN", "JABATAN",
+    "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT &amp; BAHAGIAN", "JABATAN",
     "PERANTI", "MODEL", "IMEI", "TAGGING ID", "S/N", "NO PUK", "SIM KAD NO",
-    "NAMA PEMOHON", "JAWATAN & GRED", "NO GAJI", "TUJUAN KEGUNAAN", "NO TELEFON",
+    "NAMA PEMOHON", "JAWATAN &amp; GRED", "NO GAJI", "TUJUAN KEGUNAAN", "NO TELEFON",
     "TARIKH PINJAM", "TARIKH PULANG", "NAMA PEMULANG", "TARIKH PEMULANG", "ULASAN UMKB"
   ];
   if (sheet.getLastRow() === 0) {
@@ -923,11 +968,10 @@ ZTE 5G</textarea>
     data.namaPemohon, data.jawatanGred, data.noGaji, data.tujuanKegunaan, "'" + (data.noTelefon || ""),
     data.tarikhPinjam, data.tarikhPulang, data.namaPemulang, data.tarikhPemulang, data.ulasanUmkm
   ];
-  // Semak jika ID REKOD sudah wujud untuk kemaskini baris sama (semasa pemulangan)
   var lastRow = sheet.getLastRow();
-  if (data.recordId && lastRow > 1) {
+  if (data.recordId &amp;&amp; lastRow &gt; 1) {
     var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) {
+    for (var i = 0; i &lt; ids.length; i++) {
       if (ids[i][0] === data.recordId) {
         sheet.getRange(i + 2, 1, 1, rowValues.length).setValues([rowValues]);
         return ContentService.createTextOutput(JSON.stringify({result: "updated"})).setMimeType(ContentService.MimeType.JSON);
@@ -949,6 +993,9 @@ ZTE 5G</textarea>
                     <button type="button" onclick="downloadGoogleSheetTemplate()" class="px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer">
                         📄 Templat Kosong
                     </button>
+                    <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">
+                        🔄 Muat Dari Sheet
+                    </button>
                     <button type="button" onclick="exportAllToCsv()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
                         ⬇ Eksport Rekod
                     </button>
@@ -958,7 +1005,7 @@ ZTE 5G</textarea>
                         Batal
                     </button>
                     <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">
-                        Simpan URL Google Sheet
+                        Simpan &amp; Sambung Sheet
                     </button>
                 </div>
             </div>
@@ -1236,6 +1283,7 @@ ZTE 5G</textarea>
                 tarikhPemulang: tarikhPemulangVal,
                 tarikhUmkmPulang: tarikhUmkmPulangVal,
                 ulasanUmkm: document.getElementById('ulasanUmkm').value.trim().toUpperCase(),
+                status: isReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam',
                 signatures: {
                     sigPenerima: signaturePads['sigPenerima'].toDataURL(),
                     sigUmkmTerima: signaturePads['sigUmkmTerima'].toDataURL(),
@@ -1246,22 +1294,16 @@ ZTE 5G</textarea>
                     penerima: cardPenerimaDataUrl || '',
                     pemulang: cardPemulangDataUrl || ''
                 },
-                customLogo: customLogoDataUrl || '',
-                status: isReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam'
+                customLogo: customLogoDataUrl || ''
             };
         }
 
-        // Simpan atau Kemaskini Rekod ke Firestore
+        // Simpan atau Kemaskini Rekod ke Firestore & Google Sheets
         window.saveFormRecord = async function() {
-            if (!currentUser || !db) {
-                showToast("Pangkalan data belum bersedia. Sila tunggu sebentar.");
-                return;
-            }
-
             const data = collectFormData();
 
             if (!data.namaPemohon) {
-                showToast("Sila isi Nama Pemohon sebelum menyimpan rekod.");
+                showToast("Sila masukkan Nama Pemohon sebelum menyimpan rekod.");
                 document.getElementById('namaPemohon').focus();
                 return;
             }
@@ -1271,35 +1313,152 @@ ZTE 5G</textarea>
             saveBtn.classList.add('opacity-70');
 
             try {
-                const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'router_records');
                 const now = Date.now();
+                let isUpdateMode = false;
+                let savedRecordId = currentEditingId;
 
-                if (currentEditingId) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'router_records', currentEditingId);
-                    await updateDoc(docRef, {
-                        ...data,
-                        updatedAt: now
-                    });
-                    const sheetSynced = await syncRecordToGoogleSheet({ ...data, recordId: currentEditingId });
-                    updateFormModeUI(currentEditingId, data.status);
-                    openSaveSuccessModal(data, true, sheetSynced);
+                if (currentUser && db) {
+                    if (currentEditingId) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'router_records', currentEditingId);
+                        await setDoc(docRef, {
+                            ...data,
+                            updatedAt: now
+                        }, { merge: true });
+                        isUpdateMode = true;
+                    } else {
+                        const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'router_records');
+                        const docRef = await addDoc(recordsRef, {
+                            ...data,
+                            createdAt: now,
+                            updatedAt: now
+                        });
+                        currentEditingId = docRef.id;
+                        savedRecordId = docRef.id;
+                    }
                 } else {
-                    const newDoc = await addDoc(recordsRef, {
-                        ...data,
-                        createdAt: now,
-                        updatedAt: now
-                    });
-                    currentEditingId = newDoc.id;
-                    const sheetSynced = await syncRecordToGoogleSheet({ ...data, recordId: currentEditingId });
-                    updateFormModeUI(currentEditingId, data.status);
-                    openSaveSuccessModal(data, false, sheetSynced);
+                    if (!savedRecordId) {
+                        savedRecordId = 'GS-' + now;
+                        currentEditingId = savedRecordId;
+                    } else {
+                        isUpdateMode = true;
+                    }
                 }
+
+                // Hantar juga ke pangkalan data Google Sheets sekiranya disambungkan
+                const sheetSynced = await syncRecordToGoogleSheet({
+                    recordId: savedRecordId,
+                    ...data
+                });
+
+                if (sheetSynced) {
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+
+                updateFormModeUI(currentEditingId, data.status);
+                openSaveSuccessModal(data, isUpdateMode, sheetSynced);
             } catch (error) {
                 console.error("Ralat menyimpan rekod:", error);
                 showToast("Gagal menyimpan rekod. Sila cuba lagi.");
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.classList.remove('opacity-70');
+            }
+        };
+
+        // Pengurusan Integrasi Google Sheets (Pangkalan Data Dua Hala: Simpan & Baca Semula)
+        async function loadGoogleSheetConfig() {
+            if (!currentUser || !db) return;
+            try {
+                const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
+                const snap = await getDoc(configRef);
+                if (snap.exists() && snap.data().webhookUrl) {
+                    googleSheetWebhookUrl = snap.data().webhookUrl;
+                    updateSheetConnectionBadge(true);
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+            } catch (e) {
+                console.warn('Gagal memuatkan tetapan Google Sheet:', e);
+            }
+        }
+
+        function updateSheetConnectionBadge(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (!statusEl) return;
+            if (connected) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">Google Sheet Disambung</strong>`;
+            } else {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif`;
+            }
+        }
+
+        window.fetchRecordsFromGoogleSheet = async function(notify = false) {
+            if (!googleSheetWebhookUrl) {
+                if (notify) showToast('Sila masukkan URL Web App Google Apps Script terlebih dahulu.');
+                return;
+            }
+            try {
+                if (notify) showToast('Menyegerakkan rekod dari Google Sheet...');
+                const response = await fetch(googleSheetWebhookUrl, { method: 'GET' });
+                const result = await response.json();
+                if (result && Array.isArray(result.records)) {
+                    // Gabungkan rekod Google Sheet dengan rekod sedia ada tanpa pendua ID
+                    const mapById = new Map();
+                    allRecords.forEach(item => mapById.set(item.id, item));
+                    result.records.forEach(sheetRec => {
+                        if (!sheetRec.id) return;
+                        const existing = mapById.get(sheetRec.id);
+                        if (existing) {
+                            mapById.set(sheetRec.id, { ...existing, ...sheetRec });
+                        } else {
+                            mapById.set(sheetRec.id, sheetRec);
+                        }
+                    });
+                    allRecords = Array.from(mapById.values());
+                    document.getElementById('recordCountBadge').textContent = allRecords.length;
+                    renderRecordsList();
+                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
+                }
+            } catch (err) {
+                console.warn('Tidak dapat membaca GET daripada Google Sheet (pastikan doGet telah di-deploy):', err);
+                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan kod doGet telah di-deploy.');
+            }
+        };
+
+        window.openGoogleSheetModal = function() {
+            document.getElementById('googleSheetWebhookUrl').value = googleSheetWebhookUrl || '';
+            const modal = document.getElementById('googleSheetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeGoogleSheetModal = function() {
+            const modal = document.getElementById('googleSheetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveGoogleSheetWebhook = async function() {
+            const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
+            if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
+                showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
+                return;
+            }
+            googleSheetWebhookUrl = urlVal;
+            if (currentUser && db) {
+                try {
+                    const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
+                    await setDoc(configRef, { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
+                } catch (e) {
+                    console.error('Ralat menyimpan URL Google Sheet:', e);
+                }
+            }
+            updateSheetConnectionBadge(Boolean(urlVal));
+            closeGoogleSheetModal();
+            if (urlVal) {
+                showToast('Pangkalan data Google Sheet disambungkan!');
+                await fetchRecordsFromGoogleSheet(true);
+            } else {
+                showToast('Sambungan Google Sheet dinyahaktifkan.');
             }
         };
 
@@ -2122,52 +2281,6 @@ ZTE 5G</textarea>
             setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 3200);
-        };
-
-        // Pengurusan Integrasi Google Sheets (Simpan URL di Firestore & Hantar Automatik)
-        async function loadGoogleSheetConfig() {
-            if (!currentUser || !db) return;
-            try {
-                const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
-                const snap = await getDoc(configRef);
-                if (snap.exists() && snap.data().webhookUrl) {
-                    googleSheetWebhookUrl = snap.data().webhookUrl;
-                }
-            } catch (e) {
-                console.warn('Gagal memuatkan tetapan Google Sheet:', e);
-            }
-        }
-
-        window.openGoogleSheetModal = function() {
-            document.getElementById('googleSheetWebhookUrl').value = googleSheetWebhookUrl || '';
-            const modal = document.getElementById('googleSheetModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeGoogleSheetModal = function() {
-            const modal = document.getElementById('googleSheetModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.saveGoogleSheetWebhook = async function() {
-            const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
-            if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
-                showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
-                return;
-            }
-            googleSheetWebhookUrl = urlVal;
-            if (currentUser && db) {
-                try {
-                    const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
-                    await setDoc(configRef, { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
-                } catch (e) {
-                    console.error('Ralat menyimpan URL Google Sheet:', e);
-                }
-            }
-            closeGoogleSheetModal();
-            showToast(urlVal ? 'Sambungan Google Sheet berjaya disimpan!' : 'Sambungan Google Sheet dinyahaktifkan.');
         };
 
         async function syncRecordToGoogleSheet(data) {
