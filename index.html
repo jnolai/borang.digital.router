@@ -330,35 +330,67 @@
         
         <!-- 1. Kepala Borang -->
         <header class="text-center mb-4">
-            <!-- Jata / Emblem DBKL (SVG Vektor Kualiti Tinggi & Pilihan Muat Naik Logo) -->
+            <!-- Jata / Emblem Rasmi DBKL (Imej Rasmi + Sandaran SVG Terperinci) -->
             <div class="flex flex-col items-center justify-center mb-2 relative group">
-                <div id="logoWrapper" class="w-20 h-20 flex items-center justify-center">
-                    <img id="customLogoImg" src="" alt="Logo DBKL" class="hidden max-h-20 max-w-24 object-contain">
-                    <!-- SVG Lambang Rasmi DBKL Gaya Vektor -->
-                    <svg id="defaultDbklEmblem" viewBox="0 0 140 130" class="w-20 h-20" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Mahkota / Harimau di atas -->
-                        <path d="M52 24 C52 14, 88 14, 88 24 L84 32 L56 32 Z" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
-                        <circle cx="70" cy="18" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
-                        <!-- Keris Bersilang -->
-                        <line x1="42" y1="36" x2="98" y2="86" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-                        <line x1="98" y1="36" x2="42" y2="86" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-                        <!-- Penyokong Kiri & Kanan (Harimau Gaya Vektor) -->
-                        <path d="M44 42 C30 45, 25 65, 32 88 L46 86 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
-                        <path d="M96 42 C110 45, 115 65, 108 88 L94 86 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
-                        <!-- Perisai Tengah -->
-                        <path d="M48 34 L92 34 L92 66 C92 84, 70 96, 70 96 C70 96, 48 84, 48 66 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
-                        <!-- Jalur Putih & Biru dalam Perisai -->
-                        <rect x="50" y="52" width="40" height="8" fill="#ffffff"/>
-                        <rect x="50" y="60" width="40" height="8" fill="#1d4ed8"/>
-                        <!-- Bulan Sabit & Bintang Kuning -->
-                        <circle cx="70" cy="43" r="5" fill="#facc15"/>
-                        <circle cx="72" cy="42" r="4" fill="#dc2626"/>
-                        <!-- Bunga Raya di bawah -->
-                        <circle cx="44" cy="92" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                        <circle cx="96" cy="92" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                        <!-- Skrol Cogan Kata -->
-                        <path d="M26 96 Q70 114 114 96 L110 107 Q70 124 30 107 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-                        <text x="70" y="109" font-size="6.2" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Arial, sans-serif">DEWAN BANDARAYA KUALA LUMPUR</text>
+                <div id="logoWrapper" class="w-24 h-24 flex items-center justify-center">
+                    <img id="customLogoImg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="this.classList.add('hidden'); document.getElementById('defaultDbklEmblem').classList.remove('hidden');">
+                    <!-- SVG Jata Rasmi DBKL Terperinci (Sandaran Luar Talian) -->
+                    <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-24 h-24" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Kepala Harimau di atas -->
+                        <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
+                        <!-- Rahang & Mulut Harimau -->
+                        <path d="M96 34 L82 40 L90 48 L104 45 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M84 44 Q92 50 100 45" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
+                        <!-- Belang Harimau -->
+                        <path d="M114 14 Q118 24 112 32 M126 12 Q130 24 124 34 M138 14 Q142 26 135 38 M146 22 Q150 32 142 44 M118 42 Q124 50 116 58 M132 44 Q138 52 130 60" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <!-- Hulu Keris Kiri & Kanan -->
+                        <path d="M62 76 C54 68, 56 58, 66 62 L84 74 L76 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M198 76 C206 68, 204 58, 194 62 L176 74 L184 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <!-- Pintalan Biru & Kuning -->
+                        <path d="M84 74 Q130 62 176 74 L172 84 Q130 72 88 84 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M96 71 L104 81 M114 68 L122 78 M132 67 L140 77 M150 69 L158 79" stroke="#facc15" stroke-width="4"/>
+                        <!-- Reben Jalur Merah Putih Biru & Daun Bunga Raya (Kiri) -->
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <!-- Reben Jalur Merah Putih Biru & Daun Bunga Raya (Kanan) -->
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <!-- Daun Hijau & Bunga Raya Merah (Kiri & Kanan) -->
+                        <g fill="#16a34a" stroke="#0f172a" stroke-width="1.2">
+                            <ellipse cx="42" cy="112" rx="9" ry="5" transform="rotate(-30 42 112)"/>
+                            <ellipse cx="36" cy="152" rx="10" ry="5" transform="rotate(-20 36 152)"/>
+                            <ellipse cx="44" cy="196" rx="10" ry="5" transform="rotate(-25 44 196)"/>
+                            <ellipse cx="218" cy="112" rx="9" ry="5" transform="rotate(30 218 112)"/>
+                            <ellipse cx="224" cy="152" rx="10" ry="5" transform="rotate(20 224 152)"/>
+                            <ellipse cx="216" cy="196" rx="10" ry="5" transform="rotate(25 216 196)"/>
+                        </g>
+                        <g fill="#dc2626" stroke="#0f172a" stroke-width="1.3">
+                            <circle cx="48" cy="134" r="11"/>
+                            <circle cx="44" cy="176" r="12"/>
+                            <circle cx="212" cy="134" r="11"/>
+                            <circle cx="216" cy="176" r="12"/>
+                        </g>
+                        <!-- Perisai Utama DBKL -->
+                        <path d="M58 88 L202 88 L194 176 C190 214, 130 248, 130 248 C130 248, 70 214, 66 176 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
+                        <!-- Bahagian Bawah Kelabu Perisai -->
+                        <path d="M68 184 L130 156 L192 184 C186 216, 130 248, 130 248 C130 248, 74 216, 68 184 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Chevron Putih & Biru -->
+                        <path d="M65 162 L130 132 L195 162 L193 184 L130 154 L67 184 Z" fill="#ffffff"/>
+                        <path d="M66 168 L130 138 L194 168 L193 179 L130 149 L67 179 Z" fill="#1d4ed8"/>
+                        <!-- Keris Bersilang di Atas Perisai -->
+                        <path d="M84 94 L94 84 L176 142 L172 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M176 94 L166 84 L84 142 L88 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Tiga Heksagon di Bawah Perisai (Biru, Hijau, Kuning) -->
+                        <polygon points="130,174 143,182 143,197 130,205 117,197 117,182" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.2"/>
+                        <circle cx="130" cy="188" r="5" fill="#facc15"/>
+                        <circle cx="132" cy="187" r="4" fill="#1d4ed8"/>
+                        <polygon points="116,198 129,206 129,221 116,229 103,221 103,206" fill="#16a34a" stroke="#0f172a" stroke-width="1.2"/>
+                        <polygon points="144,198 157,206 157,221 144,229 131,221 131,206" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+                        <!-- Skrol Cogan Kata Dewan Bandaraya Kuala Lumpur -->
+                        <path d="M16 232 C10 218, 28 214, 38 228 Q130 272 222 228 C232 214, 250 218, 244 232 L238 256 C224 246, 214 252, 206 258 Q130 294 54 258 C46 252, 36 246, 22 256 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="2"/>
+                        <text x="130" y="264" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" letter-spacing="0.4">Dewan Bandaraya Kuala Lumpur</text>
                     </svg>
                 </div>
                 <!-- Butang tukar logo rasmi jika pengguna ingin muat naik imej logo sendiri -->
@@ -578,7 +610,7 @@ ZTE 5G</textarea>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
                     <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
-                        Tandatangan &amp; Cop Penerima
+                        Tandatangan &amp; No.Gaji Penerima
                     </p>
                     <div class="flex items-center gap-2 text-[13px]">
                         <label for="tarikhPenerima" class="font-medium whitespace-nowrap">Tarikh :</label>
@@ -619,7 +651,7 @@ ZTE 5G</textarea>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
                     <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
-                        Tandatangan &amp; Cop wakil UMKB
+                        Tandatangan &amp; No.Gaji wakil UMKB
                     </p>
                     <div class="flex items-center gap-2 text-[13px]">
                         <label for="tarikhUmkmTerima" class="font-medium whitespace-nowrap">Tarikh :</label>
@@ -656,7 +688,7 @@ ZTE 5G</textarea>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
                     <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
-                        Tandatangan &amp; Cop Pemulang
+                        Tandatangan &amp; No.Gaji Pemulang
                     </p>
                     <div class="space-y-1.5 text-[13px]">
                         <div class="flex items-center gap-2">
@@ -703,7 +735,7 @@ ZTE 5G</textarea>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
                     <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
-                        Tandatangan &amp; Cop wakil UMKB
+                        Tandatangan &amp; No.Gaji wakil UMKB
                     </p>
                     <div class="space-y-1.5 text-[13px]">
                         <div class="flex items-center gap-2">
