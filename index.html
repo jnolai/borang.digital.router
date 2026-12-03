@@ -951,6 +951,19 @@ function formatDateVal(val) {
 function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents);
+  if (data.action === "delete" &amp;&amp; data.recordId) {
+    var delLastRow = sheet.getLastRow();
+    if (delLastRow &gt; 1) {
+      var delIds = sheet.getRange(2, 1, delLastRow - 1, 1).getValues();
+      for (var d = 0; d &lt; delIds.length; d++) {
+        if (delIds[d][0] === data.recordId) {
+          sheet.deleteRow(d + 2);
+          return ContentService.createTextOutput(JSON.stringify({result: "deleted"})).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({result: "not_found"})).setMimeType(ContentService.MimeType.JSON);
+  }
   var headers = [
     "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT &amp; BAHAGIAN", "JABATAN",
     "PERANTI", "MODEL", "IMEI", "TAGGING ID", "S/N", "NO PUK", "SIM KAD NO",
@@ -1517,7 +1530,12 @@ function doPost(e) {
             }
             const matchedJabatanOpt = Array.from(jabatanSelect.options).find(opt => opt.value.toUpperCase() === (record.jabatan || '').toUpperCase());
             jabatanSelect.value = matchedJabatanOpt ? matchedJabatanOpt.value : (record.jabatan || '');
-            document.getElementById('perantiNama').value = record.perantiNama || 'MAXIS\nROUTER\nZTE 5G';
+            // Format semula nama peranti jika datang dalam satu baris dari Google Sheet
+            let formattedPeranti = record.perantiNama || 'MAXIS\nROUTER\nZTE 5G';
+            if (!formattedPeranti.includes('\n')) {
+                formattedPeranti = formattedPeranti.replace(/\s+/g, '\n');
+            }
+            document.getElementById('perantiNama').value = formattedPeranti;
             document.getElementById('devModel').value = record.devModel || '';
             document.getElementById('devImei').value = record.devImei || '';
             document.getElementById('devTagging').value = record.devTagging || '';
@@ -1538,12 +1556,17 @@ function doPost(e) {
             document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
             document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
 
-            // Pulihkan logo jika ada
+            // Pulihkan logo jika ada, atau kembalikan ke logo rasmi lalai DBKL
+            const customImg = document.getElementById('customLogoImg');
+            const defaultSvg = document.getElementById('defaultDbklEmblem');
             if (record.customLogo) {
                 customLogoDataUrl = record.customLogo;
-                const customImg = document.getElementById('customLogoImg');
-                const defaultSvg = document.getElementById('defaultDbklEmblem');
                 customImg.src = record.customLogo;
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+            } else {
+                customLogoDataUrl = '';
+                customImg.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';
                 customImg.classList.remove('hidden');
                 defaultSvg.classList.add('hidden');
             }
@@ -1758,10 +1781,25 @@ function doPost(e) {
         };
 
         window.executeDeleteRecord = async function() {
-            if (!recordIdToDelete || !currentUser || !db) return;
+            if (!recordIdToDelete) return;
+            const targetId = recordIdToDelete;
             try {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'router_records', recordIdToDelete));
-                if (currentEditingId === recordIdToDelete) {
+                if (currentUser && db) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'router_records', targetId));
+                }
+                if (googleSheetWebhookUrl) {
+                    await fetch(googleSheetWebhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', recordId: targetId })
+                    });
+                }
+                allRecords = allRecords.filter(r => r.id !== targetId);
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                renderRecordsList();
+
+                if (currentEditingId === targetId) {
                     confirmResetForm(true);
                 }
                 showToast("Rekod berjaya dipadam.");
