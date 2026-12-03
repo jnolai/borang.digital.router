@@ -41,6 +41,58 @@
             box-sizing: border-box;
         }
 
+        /* Gaya Garisan Input & Jadual Rasmi */
+        .form-input-line {
+            border: none;
+            border-bottom: 1px dotted #000000;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            padding: 2px 4px;
+            font-size: 13.5px;
+            color: #000000;
+        }
+
+        .form-input-line:focus {
+            background-color: #f0f9ff;
+            border-bottom: 1.5px solid #2563eb;
+        }
+
+        .official-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .official-table th,
+        .official-table td {
+            border: 1px solid #000000;
+            padding: 5px 8px;
+            vertical-align: middle;
+        }
+
+        .table-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 3px 6px;
+            font-size: 13.5px;
+            color: #000000;
+        }
+
+        .table-input:focus {
+            background-color: #f0f9ff;
+        }
+
+        /* Kanvas Tandatangan */
+        .sig-canvas {
+            width: 100%;
+            height: 110px;
+            touch-action: none;
+            cursor: crosshair;
+            display: block;
+        }
+
         @media (max-width: 640px) {
             .a4-paper {
                 padding: 16px;
@@ -382,13 +434,13 @@
             </div>
             <select id="routerPresetSelect" onchange="applyRouterPreset(this.value)" class="flex-1 min-w-[220px] bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
                 <option value="MAXIS_5">UMKB ROUTER 5 — MAXIS ROUTER ZTE 5G (S/N: 320535267050)</option>
-                <option value="MAXIS_4">UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G</option>
-                <option value="MAXIS_3">UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G</option>
-                <option value="MAXIS_2">UMKB ROUTER 2 — MAXIS ROUTER ZTE 5G</option>
-                <option value="MAXIS_1">UMKB ROUTER 1 — MAXIS ROUTER ZTE 5G</option>
-                <option value="CELCOM_3">UMKB ROUTER 3 — CELCOM BROADBAND WIFI</option>
-                <option value="CELCOM_2">UMKB ROUTER 2 — CELCOM BROADBAND WIFI</option>
-                <option value="CELCOM_1">UMKB ROUTER 1 — CELCOM BROADBAND WIFI</option>
+                <option value="MAXIS_4">UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G (S/N: 320535266775)</option>
+                <option value="MAXIS_3">UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G (S/N: 320535266789)</option>
+                <option value="MAXIS_2">UMKB ROUTER 2 — MAXIS ROUTER ZTE 5G (S/N: 320535266793)</option>
+                <option value="MAXIS_1">UMKB ROUTER 1 — MAXIS ROUTER ZTE 5G (S/N: 320535266928)</option>
+                <option value="CELCOM_3">UMKB ROUTER 3 — CELCOM ROUTER ZTE 5G (S/N: 320134565783)</option>
+                <option value="CELCOM_2">UMKB ROUTER 2/CELCOM — ZTE MC801A 5G (S/N: 320134565785)</option>
+                <option value="CELCOM_1">UMKB ROUTER 1/CELCOM — ZTE 5G (S/N: 32034565807)</option>
             </select>
         </div>
 
@@ -1940,7 +1992,7 @@ ZTE 5G</textarea>
             }
         };
 
-        // Senarai Profil Router UMKB (Maxis & Celcom) untuk isian pantas
+        // Senarai Profil Router UMKB (Maxis & Celcom) lengkap daripada dokumen rasmi UMKB
         const routerPresets = {
             MAXIS_5: {
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
@@ -1954,65 +2006,65 @@ ZTE 5G</textarea>
             MAXIS_4: {
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
-                devImei: '',
+                devImei: '860155060110310',
                 devTagging: 'UMKB ROUTER 4',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                devSn: '320535266775',
+                devPuk: '27771252',
+                devSim: '896001230808836048'
             },
             MAXIS_3: {
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
-                devImei: '',
+                devImei: '860155060110450',
                 devTagging: 'UMKB ROUTER 3',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                devSn: '320535266789',
+                devPuk: '18232551',
+                devSim: '8960012308088636584'
             },
             MAXIS_2: {
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
-                devImei: '',
+                devImei: '860155060110492',
                 devTagging: 'UMKB ROUTER 2',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                devSn: '320535266793',
+                devPuk: '32110463',
+                devSim: '8960012308088636576'
             },
             MAXIS_1: {
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
-                devImei: '',
+                devImei: '860155060111847',
                 devTagging: 'UMKB ROUTER 1',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                devSn: '320535266928',
+                devPuk: '83401464',
+                devSim: '896001230808863568'
             },
             CELCOM_3: {
-                perantiNama: 'CELCOM\nROUTER\nWIFI',
-                devModel: 'CELCOM BROADBAND',
-                devImei: '',
-                devTagging: 'UMKB ROUTER 3 (CELCOM)',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                perantiNama: 'CELCOM\nROUTER\nZTE 5G',
+                devModel: 'MUS5120 5G GREY',
+                devImei: '863671049826179',
+                devTagging: 'UMKB ROUTER 3',
+                devSn: '320134565783',
+                devPuk: '31575173',
+                devSim: '896001230808836055'
             },
             CELCOM_2: {
-                perantiNama: 'CELCOM\nROUTER\nWIFI',
-                devModel: 'CELCOM BROADBAND',
-                devImei: '',
-                devTagging: 'UMKB ROUTER 2 (CELCOM)',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
+                devModel: 'MDM-ZTE-MC801A 5G CPE-UNI',
+                devImei: '863671049826195',
+                devTagging: 'UMKB ROUTER 2/CELCOM',
+                devSn: '320134565785',
+                devPuk: '06543036',
+                devSim: '896019220287432000'
             },
             CELCOM_1: {
-                perantiNama: 'CELCOM\nROUTER\nWIFI',
-                devModel: 'CELCOM BROADBAND',
-                devImei: '',
-                devTagging: 'UMKB ROUTER 1 (CELCOM)',
-                devSn: '',
-                devPuk: '',
-                devSim: ''
+                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
+                devModel: 'MUS5120 5G GREY',
+                devImei: '863671049826419',
+                devTagging: 'UMKB ROUTER 1/CELCOM',
+                devSn: '32034565807',
+                devPuk: '31669542',
+                devSim: '896019220287432000'
             }
         };
 
