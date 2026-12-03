@@ -454,6 +454,7 @@
                 <span>Pilih Profil Router UMKB:</span>
             </div>
             <select id="routerPresetSelect" onchange="applyRouterPreset(this.value)" class="flex-1 min-w-[220px] bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+                <option value="">-- SILA PILIH ROUTER YANG TERSEDIA --</option>
                 <option value="MAXIS_5">UMKB ROUTER 5 — MAXIS ROUTER ZTE 5G (S/N: 320535267050)</option>
                 <option value="MAXIS_4">UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G (S/N: 320535266775)</option>
                 <option value="MAXIS_3">UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G (S/N: 320535266789)</option>
@@ -463,6 +464,7 @@
                 <option value="CELCOM_2">UMKB ROUTER 2/CELCOM — ZTE MC801A 5G (S/N: 320134565785)</option>
                 <option value="CELCOM_1">UMKB ROUTER 1/CELCOM — ZTE 5G (S/N: 32034565807)</option>
             </select>
+            <div id="routerAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
         </div>
 
         <!-- 3. Jadual Peranti & Maklumat -->
@@ -1288,6 +1290,7 @@ function doPost(e) {
                 allRecords = items;
 
                 document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateRouterAvailabilityOptions();
                 renderRecordsList();
             }, (error) => {
                 console.error("Ralat membaca rekod:", error);
@@ -1358,6 +1361,22 @@ function doPost(e) {
                 showToast("Sila masukkan Nama Pemohon sebelum menyimpan rekod.");
                 document.getElementById('namaPemohon').focus();
                 return;
+            }
+
+            if (!data.devSn && !data.devTagging) {
+                showToast("Sila pilih Router UMKB yang tersedia terlebih dahulu.");
+                document.getElementById('routerPresetSelect').focus();
+                return;
+            }
+
+            // Semak jika router ini sedang dipinjam oleh rekod lain semasa daftar pinjaman baharu
+            if (!currentEditingId) {
+                const activeLoan = findActiveLoanForDevice(data.devSn, data.devImei, data.devTagging);
+                if (activeLoan) {
+                    showToast(`Router ini sedang dipinjam oleh ${activeLoan.namaPemohon || 'peminjam lain'} dan tidak boleh dipilih.`);
+                    updateRouterAvailabilityOptions();
+                    return;
+                }
             }
 
             const saveBtn = document.getElementById('saveRecordBtn');
@@ -1530,6 +1549,7 @@ function doPost(e) {
                     lastSyncTimeStr = 'Segerak: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     syncCountdownSeconds = 60;
                     document.getElementById('recordCountBadge').textContent = allRecords.length;
+                    updateRouterAvailabilityOptions();
                     renderRecordsList();
                     if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
                 }
@@ -1627,6 +1647,14 @@ function doPost(e) {
             document.getElementById('tarikhPemulang').value = record.tarikhPemulang || '';
             document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
             document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
+
+            // Padankan dropdown profil router dengan rekod yang dibuka (dibenarkan dalam mod kemaskini)
+            updateRouterAvailabilityOptions();
+            const matchedPresetKey = findPresetKeyByDevice(record.devSn, record.devImei, record.devTagging);
+            const presetSelect = document.getElementById('routerPresetSelect');
+            if (presetSelect) {
+                presetSelect.value = matchedPresetKey || '';
+            }
 
             // Pulihkan logo jika ada, atau kembalikan ke fail logo.png di GitHub
             const customImg = document.getElementById('customLogoImg');
@@ -1869,6 +1897,7 @@ function doPost(e) {
                 }
                 allRecords = allRecords.filter(r => r.id !== targetId);
                 document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateRouterAvailabilityOptions();
                 renderRecordsList();
 
                 if (currentEditingId === targetId) {
@@ -2305,21 +2334,11 @@ function doPost(e) {
                 if (el) el.value = '';
             });
 
-            // Kembalikan maklumat peranti lalai
-            const presetSelect = document.getElementById('routerPresetSelect');
-            if (presetSelect) presetSelect.value = 'MAXIS_5';
-            document.getElementById('perantiNama').value = 'MAXIS\nROUTER\nZTE 5G';
-            document.getElementById('devModel').value = 'MUS5120 5G GREY';
-            document.getElementById('devImei').value = '860155060113066';
-            document.getElementById('devTagging').value = 'UMKB ROUTER 5';
-            document.getElementById('devSn').value = '320535267050';
-            document.getElementById('devPuk').value = '31575173';
-            document.getElementById('devSim').value = '896001230808836055';
-
             clearIdCard('penerima');
             clearIdCard('pemulang');
             canvasIds.forEach(id => clearCanvas(id));
             updateFormModeUI(null, '');
+            updateRouterAvailabilityOptions(true);
             closeResetModal();
 
             if (!silent) {
@@ -2330,6 +2349,7 @@ function doPost(e) {
         // Senarai Profil Router UMKB (Maxis & Celcom) lengkap daripada dokumen rasmi UMKB
         const routerPresets = {
             MAXIS_5: {
+                label: 'UMKB ROUTER 5 — MAXIS ROUTER ZTE 5G (S/N: 320535267050)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '860155060113066',
@@ -2339,6 +2359,7 @@ function doPost(e) {
                 devSim: '896001230808836055'
             },
             MAXIS_4: {
+                label: 'UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G (S/N: 320535266775)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '860155060110310',
@@ -2348,6 +2369,7 @@ function doPost(e) {
                 devSim: '896001230808836048'
             },
             MAXIS_3: {
+                label: 'UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G (S/N: 320535266789)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '860155060110450',
@@ -2357,6 +2379,7 @@ function doPost(e) {
                 devSim: '8960012308088636584'
             },
             MAXIS_2: {
+                label: 'UMKB ROUTER 2 — MAXIS ROUTER ZTE 5G (S/N: 320535266793)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '860155060110492',
@@ -2366,6 +2389,7 @@ function doPost(e) {
                 devSim: '8960012308088636576'
             },
             MAXIS_1: {
+                label: 'UMKB ROUTER 1 — MAXIS ROUTER ZTE 5G (S/N: 320535266928)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '860155060111847',
@@ -2375,6 +2399,7 @@ function doPost(e) {
                 devSim: '896001230808863568'
             },
             CELCOM_3: {
+                label: 'UMKB ROUTER 3 — CELCOM ROUTER ZTE 5G (S/N: 320134565783)',
                 perantiNama: 'CELCOM\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '863671049826179',
@@ -2384,6 +2409,7 @@ function doPost(e) {
                 devSim: '896001230808836055'
             },
             CELCOM_2: {
+                label: 'UMKB ROUTER 2/CELCOM — ZTE MC801A 5G (S/N: 320134565785)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MDM-ZTE-MC801A 5G CPE-UNI',
                 devImei: '863671049826195',
@@ -2393,6 +2419,7 @@ function doPost(e) {
                 devSim: '896019220287432000'
             },
             CELCOM_1: {
+                label: 'UMKB ROUTER 1/CELCOM — ZTE 5G (S/N: 32034565807)',
                 perantiNama: 'MAXIS\nROUTER\nZTE 5G',
                 devModel: 'MUS5120 5G GREY',
                 devImei: '863671049826419',
@@ -2403,9 +2430,115 @@ function doPost(e) {
             }
         };
 
-        window.applyRouterPreset = function(presetKey) {
+        // Cari rekod pinjaman aktif bagi sesuatu unit router (padanan S/N, IMEI atau Tagging ID)
+        function findActiveLoanForDevice(sn, imei, tagging) {
+            const normSn = String(sn || '').trim().toUpperCase();
+            const normImei = String(imei || '').trim().toUpperCase();
+            const normTag = String(tagging || '').trim().toUpperCase();
+
+            return allRecords.find(rec => {
+                if (rec.id === currentEditingId) return false;
+                if (rec.status === 'Telah Dipulangkan') return false;
+
+                const recSn = String(rec.devSn || '').trim().toUpperCase();
+                const recImei = String(rec.devImei || '').trim().toUpperCase();
+                const recTag = String(rec.devTagging || '').trim().toUpperCase();
+
+                if (normSn && recSn && normSn === recSn) return true;
+                if (normImei && recImei && normImei === recImei) return true;
+                if (!normSn && !normImei && normTag && recTag && normTag === recTag) return true;
+                return false;
+            }) || null;
+        }
+
+        function findPresetKeyByDevice(sn, imei, tagging) {
+            const normSn = String(sn || '').trim().toUpperCase();
+            const normImei = String(imei || '').trim().toUpperCase();
+            const normTag = String(tagging || '').trim().toUpperCase();
+
+            return Object.keys(routerPresets).find(key => {
+                const p = routerPresets[key];
+                if (normSn && p.devSn === normSn) return true;
+                if (normImei && p.devImei === normImei) return true;
+                if (!normSn && !normImei && normTag && p.devTagging === normTag) return true;
+                return false;
+            }) || '';
+        }
+
+        // Kemaskini senarai dropdown router: kunci (disable) unit yang sedang dipinjam
+        function updateRouterAvailabilityOptions(selectFirstAvailable = false) {
+            const selectEl = document.getElementById('routerPresetSelect');
+            const hintEl = document.getElementById('routerAvailabilityHint');
+            if (!selectEl) return;
+
+            const previousVal = selectEl.value;
+            let borrowedCount = 0;
+            let firstAvailableKey = '';
+
+            Array.from(selectEl.options).forEach(opt => {
+                const key = opt.value;
+                if (!key || !routerPresets[key]) return;
+                const preset = routerPresets[key];
+                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging);
+
+                if (activeLoan) {
+                    borrowedCount++;
+                    opt.disabled = true;
+                    const borrower = (activeLoan.namaPemohon || 'PEMINJAM').toUpperCase();
+                    opt.textContent = `🔒 ${preset.label} [SEDANG DIPINJAM - ${borrower}]`;
+                } else {
+                    opt.disabled = false;
+                    opt.textContent = preset.label;
+                    if (!firstAvailableKey) firstAvailableKey = key;
+                }
+            });
+
+            if (hintEl) {
+                const totalRouters = Object.keys(routerPresets).length;
+                const availableCount = totalRouters - borrowedCount;
+                if (borrowedCount > 0) {
+                    hintEl.classList.remove('hidden');
+                    hintEl.innerHTML = `<span class="text-amber-700 font-semibold">⚠ ${borrowedCount} daripada ${totalRouters} unit router sedang dipinjam dan dikunci</span> • <span class="text-emerald-700 font-semibold">${availableCount} unit tersedia.</span>`;
+                } else {
+                    hintEl.classList.add('hidden');
+                }
+            }
+
+            // Jika pilihan semasa kini sedang dipinjam (atau diminta pilih unit tersedia pertama)
+            const currentOpt = Array.from(selectEl.options).find(o => o.value === previousVal);
+            if ((selectFirstAvailable || !previousVal || (currentOpt && currentOpt.disabled)) && !currentEditingId) {
+                if (firstAvailableKey) {
+                    selectEl.value = firstAvailableKey;
+                    applyRouterPreset(firstAvailableKey, true);
+                } else {
+                    selectEl.value = '';
+                    clearDeviceFields();
+                }
+            }
+        }
+
+        function clearDeviceFields() {
+            document.getElementById('perantiNama').value = '';
+            document.getElementById('devModel').value = '';
+            document.getElementById('devImei').value = '';
+            document.getElementById('devTagging').value = '';
+            document.getElementById('devSn').value = '';
+            document.getElementById('devPuk').value = '';
+            document.getElementById('devSim').value = '';
+        }
+
+        window.applyRouterPreset = function(presetKey, silent = false) {
             const preset = routerPresets[presetKey];
-            if (!preset) return;
+            if (!preset) {
+                clearDeviceFields();
+                return;
+            }
+            const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging);
+            if (activeLoan && !currentEditingId) {
+                showToast(`Router ${preset.devTagging} sedang dipinjam oleh ${activeLoan.namaPemohon} dan tidak boleh dipilih.`);
+                updateRouterAvailabilityOptions(true);
+                return;
+            }
             document.getElementById('perantiNama').value = preset.perantiNama;
             document.getElementById('devModel').value = preset.devModel;
             document.getElementById('devImei').value = preset.devImei;
@@ -2413,7 +2546,9 @@ function doPost(e) {
             document.getElementById('devSn').value = preset.devSn;
             document.getElementById('devPuk').value = preset.devPuk;
             document.getElementById('devSim').value = preset.devSim;
-            showToast(`Profil ${preset.devTagging} dipilih.`);
+            if (!silent) {
+                showToast(`Profil ${preset.devTagging} dipilih.`);
+            }
         };
 
         // Papar pemberitahuan ringkas (Toast)
