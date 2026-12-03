@@ -562,11 +562,11 @@ ZTE 5G</textarea>
                     <tr>
                         <td class="font-medium">Tarikh Pinjam</td>
                         <td class="p-0">
-                            <input type="date" id="tarikhPinjam" class="table-input">
+                            <input type="date" id="tarikhPinjam" oninput="syncTarikhPenerimaanFromPinjam(this.value)" onchange="syncTarikhPenerimaanFromPinjam(this.value)" class="table-input">
                         </td>
                         <td class="font-medium">Tarikh Pulang</td>
                         <td class="p-0">
-                            <input type="date" id="tarikhPulang" class="table-input">
+                            <input type="date" id="tarikhPulang" oninput="syncTarikhPemulanganFromPulang(this.value)" onchange="syncTarikhPemulanganFromPulang(this.value)" class="table-input">
                         </td>
                     </tr>
                 </tbody>
@@ -895,59 +895,52 @@ ZTE 5G</textarea>
                     </ol>
                     <div class="mt-2 relative">
                         <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-normal">function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
   var lastRow = sheet.getLastRow();
   if (lastRow &lt;= 1) {
     return ContentService.createTextOutput(JSON.stringify({ records: [] })).setMimeType(ContentService.MimeType.JSON);
   }
   var maxCols = Math.max(sheet.getLastColumn(), 28);
-  var data = sheet.getRange(2, 1, lastRow - 1, maxCols).getValues();
+  var data = sheet.getRange(2, 1, lastRow - 1, maxCols).getDisplayValues();
   var records = data.map(function(r) {
     return {
-      id: String(r[0] || ""),
-      updatedAtStr: String(r[1] || ""),
-      status: String(r[2] || "Sedang Dipinjam"),
-      unitBahagian: String(r[3] || ""),
-      jabatan: String(r[4] || ""),
-      perantiNama: String(r[5] || ""),
-      devModel: String(r[6] || ""),
-      devImei: String(r[7] || "").replace(/^'/, ""),
-      devTagging: String(r[8] || ""),
-      devSn: String(r[9] || "").replace(/^'/, ""),
-      devPuk: String(r[10] || "").replace(/^'/, ""),
-      devSim: String(r[11] || "").replace(/^'/, ""),
-      namaPemohon: String(r[12] || ""),
-      jawatanGred: String(r[13] || ""),
-      noGaji: String(r[14] || ""),
-      tujuanKegunaan: String(r[15] || ""),
-      noTelefon: String(r[16] || "").replace(/^'/, ""),
-      tarikhPinjam: formatDateVal(r[17]),
-      tarikhPulang: formatDateVal(r[18]),
-      namaPemulang: String(r[19] || ""),
-      tarikhPemulang: formatDateVal(r[20]),
-      ulasanUmkm: String(r[21] || ""),
+      id: String(r[0] || "").trim(),
+      updatedAtStr: String(r[1] || "").trim(),
+      status: String(r[2] || "Sedang Dipinjam").trim(),
+      unitBahagian: String(r[3] || "").trim(),
+      jabatan: String(r[4] || "").trim(),
+      perantiNama: String(r[5] || "").trim(),
+      devModel: String(r[6] || "").trim(),
+      devImei: String(r[7] || "").replace(/^'/, "").trim(),
+      devTagging: String(r[8] || "").trim(),
+      devSn: String(r[9] || "").replace(/^'/, "").trim(),
+      devPuk: String(r[10] || "").replace(/^'/, "").trim(),
+      devSim: String(r[11] || "").replace(/^'/, "").trim(),
+      namaPemohon: String(r[12] || "").trim(),
+      jawatanGred: String(r[13] || "").trim(),
+      noGaji: String(r[14] || "").trim(),
+      tujuanKegunaan: String(r[15] || "").trim(),
+      noTelefon: String(r[16] || "").replace(/^'/, "").trim(),
+      tarikhPinjam: String(r[17] || "").trim(),
+      tarikhPulang: String(r[18] || "").trim(),
+      namaPemulang: String(r[19] || "").trim(),
+      tarikhPemulang: String(r[20] || "").trim(),
+      ulasanUmkm: String(r[21] || "").trim(),
       idCards: {
-        penerima: String(r[22] || ""),
-        pemulang: String(r[23] || "")
+        penerima: String(r[22] || "").trim(),
+        pemulang: String(r[23] || "").trim()
       },
       signatures: {
-        sigPenerima: String(r[24] || ""),
-        sigUmkmTerima: String(r[25] || ""),
-        sigPemulang: String(r[26] || ""),
-        sigUmkmPulang: String(r[27] || "")
+        sigPenerima: String(r[24] || "").trim(),
+        sigUmkmTerima: String(r[25] || "").trim(),
+        sigPemulang: String(r[26] || "").trim(),
+        sigUmkmPulang: String(r[27] || "").trim()
       },
       source: "GoogleSheet"
     };
-  });
+  }).filter(function(rec) { return rec.id !== "" || rec.namaPemohon !== ""; });
   return ContentService.createTextOutput(JSON.stringify({ records: records.reverse() })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function formatDateVal(val) {
-  if (!val) return "";
-  if (val instanceof Date) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
-  }
-  return String(val);
 }
 
 function saveBase64ToDrive(base64DataUrl, fileName) {
@@ -968,7 +961,8 @@ function saveBase64ToDrive(base64DataUrl, fileName) {
 }
 
 function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
   var data = JSON.parse(e.postData.contents);
   if (data.action === "delete" &amp;&amp; data.recordId) {
     var delLastRow = sheet.getLastRow();
@@ -1415,6 +1409,22 @@ function doPost(e) {
                     }
                 }
 
+                // Kemaskini senarai memori tempatan serta-merta supaya router dikunci tanpa menunggu kelewatan rangkaian
+                const localRecordObj = {
+                    id: savedRecordId,
+                    ...data,
+                    updatedAt: now
+                };
+                const existingIdx = allRecords.findIndex(r => r.id === savedRecordId);
+                if (existingIdx >= 0) {
+                    allRecords[existingIdx] = { ...allRecords[existingIdx], ...localRecordObj };
+                } else {
+                    allRecords.unshift(localRecordObj);
+                }
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateRouterAvailabilityOptions();
+                renderRecordsList();
+
                 // Hantar juga ke pangkalan data Google Sheets sekiranya disambungkan
                 const sheetSynced = await syncRecordToGoogleSheet({
                     recordId: savedRecordId,
@@ -1422,7 +1432,7 @@ function doPost(e) {
                 });
 
                 if (sheetSynced) {
-                    await fetchRecordsFromGoogleSheet(false);
+                    setTimeout(() => fetchRecordsFromGoogleSheet(false), 1500);
                 }
 
                 updateFormModeUI(currentEditingId, data.status);
@@ -1641,8 +1651,8 @@ function doPost(e) {
             document.getElementById('noTelefon').value = record.noTelefon || '';
             document.getElementById('tarikhPinjam').value = record.tarikhPinjam || '';
             document.getElementById('tarikhPulang').value = record.tarikhPulang || '';
-            document.getElementById('tarikhPenerima').value = record.tarikhPenerima || '';
-            document.getElementById('tarikhUmkmTerima').value = record.tarikhUmkmTerima || '';
+            document.getElementById('tarikhPenerima').value = record.tarikhPenerima || record.tarikhPinjam || '';
+            document.getElementById('tarikhUmkmTerima').value = record.tarikhUmkmTerima || record.tarikhPinjam || '';
             document.getElementById('namaPemulang').value = record.namaPemulang || '';
             document.getElementById('tarikhPemulang').value = record.tarikhPemulang || '';
             document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
@@ -1773,7 +1783,9 @@ function doPost(e) {
             const queryText = (document.getElementById('searchInput').value || '').toLowerCase().trim();
 
             const filtered = allRecords.filter(rec => {
-                const matchesStatus = currentStatusFilter === 'ALL' || rec.status === currentStatusFilter;
+                const isRecReturned = isRecordReturned(rec);
+                const normalizedRecStatus = isRecReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam';
+                const matchesStatus = currentStatusFilter === 'ALL' || normalizedRecStatus === currentStatusFilter;
                 if (!matchesStatus) return false;
 
                 if (!queryText) return true;
@@ -1800,7 +1812,7 @@ function doPost(e) {
             }
 
             container.innerHTML = filtered.map(rec => {
-                const isReturned = rec.status === 'Telah Dipulangkan';
+                const isReturned = isRecordReturned(rec);
                 const badgeHtml = isReturned
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Telah Dipulangkan
@@ -2430,37 +2442,65 @@ function doPost(e) {
             }
         };
 
-        // Cari rekod pinjaman aktif bagi sesuatu unit router (padanan S/N, IMEI atau Tagging ID)
-        function findActiveLoanForDevice(sn, imei, tagging) {
-            const normSn = String(sn || '').trim().toUpperCase();
-            const normImei = String(imei || '').trim().toUpperCase();
-            const normTag = String(tagging || '').trim().toUpperCase();
+        // Normalisasi nilai nombor siri / IMEI (buang simbol petikan tunggal atau ruang kosong)
+        function normalizeDeviceCode(val) {
+            return String(val || '').replace(/^'+/, '').replace(/\s+/g, '').toUpperCase();
+        }
+
+        // Normalisasi Tagging ID supaya padanan UMKB ROUTER 1 - 5 sentiasa tepat
+        function normalizeTaggingId(val) {
+            return String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        }
+
+        // Semak sama ada sesuatu rekod telah dipulangkan (mengambil kira variasi huruf besar/kecil & tarikh pulang)
+        function isRecordReturned(rec) {
+            if (!rec) return false;
+            const statusUpper = String(rec.status || '').trim().toUpperCase();
+            if (statusUpper.includes('PULANG')) return true;
+            if (String(rec.tarikhPulang || '').trim() !== '') return true;
+            if (String(rec.tarikhPemulang || '').trim() !== '') return true;
+            return false;
+        }
+
+        // Cari rekod pinjaman aktif bagi sesuatu unit router (padanan S/N, IMEI dan Tagging ID)
+        function findActiveLoanForDevice(sn, imei, tagging, perantiNama = '') {
+            const normSn = normalizeDeviceCode(sn);
+            const normImei = normalizeDeviceCode(imei);
+            const normTag = normalizeTaggingId(tagging);
+            const isCelcomTarget = normTag.includes('CELCOM') || String(perantiNama || '').toUpperCase().includes('CELCOM');
 
             return allRecords.find(rec => {
-                if (rec.id === currentEditingId) return false;
-                if (rec.status === 'Telah Dipulangkan') return false;
+                if (currentEditingId && rec.id === currentEditingId) return false;
+                if (isRecordReturned(rec)) return false;
 
-                const recSn = String(rec.devSn || '').trim().toUpperCase();
-                const recImei = String(rec.devImei || '').trim().toUpperCase();
-                const recTag = String(rec.devTagging || '').trim().toUpperCase();
+                const recSn = normalizeDeviceCode(rec.devSn);
+                const recImei = normalizeDeviceCode(rec.devImei);
+                const recTag = normalizeTaggingId(rec.devTagging);
+                const isRecCelcom = recTag.includes('CELCOM') || String(rec.perantiNama || '').toUpperCase().includes('CELCOM');
 
+                // 1. Padanan tepat S/N atau IMEI
                 if (normSn && recSn && normSn === recSn) return true;
                 if (normImei && recImei && normImei === recImei) return true;
-                if (!normSn && !normImei && normTag && recTag && normTag === recTag) return true;
+
+                // 2. Padanan Tagging ID (termasuk UMKB ROUTER 1 hingga 5 yang ditulis manual di Google Sheet)
+                if (normTag && recTag && normTag === recTag && isCelcomTarget === isRecCelcom) return true;
+
                 return false;
             }) || null;
         }
 
-        function findPresetKeyByDevice(sn, imei, tagging) {
-            const normSn = String(sn || '').trim().toUpperCase();
-            const normImei = String(imei || '').trim().toUpperCase();
-            const normTag = String(tagging || '').trim().toUpperCase();
+        function findPresetKeyByDevice(sn, imei, tagging, perantiNama = '') {
+            const normSn = normalizeDeviceCode(sn);
+            const normImei = normalizeDeviceCode(imei);
+            const normTag = normalizeTaggingId(tagging);
+            const isCelcomTarget = normTag.includes('CELCOM') || String(perantiNama || '').toUpperCase().includes('CELCOM');
 
             return Object.keys(routerPresets).find(key => {
                 const p = routerPresets[key];
-                if (normSn && p.devSn === normSn) return true;
-                if (normImei && p.devImei === normImei) return true;
-                if (!normSn && !normImei && normTag && p.devTagging === normTag) return true;
+                const isPresetCelcom = key.startsWith('CELCOM_');
+                if (normSn && normalizeDeviceCode(p.devSn) === normSn) return true;
+                if (normImei && normalizeDeviceCode(p.devImei) === normImei) return true;
+                if (normTag && normalizeTaggingId(p.devTagging) === normTag && isCelcomTarget === isPresetCelcom) return true;
                 return false;
             }) || '';
         }
@@ -2479,15 +2519,17 @@ function doPost(e) {
                 const key = opt.value;
                 if (!key || !routerPresets[key]) return;
                 const preset = routerPresets[key];
-                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging);
+                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging, preset.perantiNama);
 
                 if (activeLoan) {
                     borrowedCount++;
                     opt.disabled = true;
+                    opt.setAttribute('disabled', 'disabled');
                     const borrower = (activeLoan.namaPemohon || 'PEMINJAM').toUpperCase();
                     opt.textContent = `🔒 ${preset.label} [SEDANG DIPINJAM - ${borrower}]`;
                 } else {
                     opt.disabled = false;
+                    opt.removeAttribute('disabled');
                     opt.textContent = preset.label;
                     if (!firstAvailableKey) firstAvailableKey = key;
                 }
@@ -2533,7 +2575,7 @@ function doPost(e) {
                 clearDeviceFields();
                 return;
             }
-            const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging);
+            const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTagging, preset.perantiNama);
             if (activeLoan && !currentEditingId) {
                 showToast(`Router ${preset.devTagging} sedang dipinjam oleh ${activeLoan.namaPemohon} dan tidak boleh dipilih.`);
                 updateRouterAvailabilityOptions(true);
@@ -2656,6 +2698,22 @@ function doPost(e) {
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
             showToast('Templat Google Sheet berjaya dimuat turun!');
+        };
+
+        // Segerakkan Tarikh Penerima & Tarikh Wakil UMKB secara automatik apabila Tarikh Pinjam diisi
+        window.syncTarikhPenerimaanFromPinjam = function(tarikhVal) {
+            const penerimaEl = document.getElementById('tarikhPenerima');
+            const umkbTerimaEl = document.getElementById('tarikhUmkmTerima');
+            if (penerimaEl) penerimaEl.value = tarikhVal || '';
+            if (umkbTerimaEl) umkbTerimaEl.value = tarikhVal || '';
+        };
+
+        // Segerakkan Tarikh Pemulang & Tarikh Wakil UMKB (Pemulangan) secara automatik apabila Tarikh Pulang diisi
+        window.syncTarikhPemulanganFromPulang = function(tarikhVal) {
+            const pemulangEl = document.getElementById('tarikhPemulang');
+            const umkbPulangEl = document.getElementById('tarikhUmkmPulang');
+            if (pemulangEl) pemulangEl.value = tarikhVal || '';
+            if (umkbPulangEl) umkbPulangEl.value = tarikhVal || '';
         };
 
         // Tukar nilai input teks kepada HURUF BESAR secara masa nyata semasa pengguna menaip
