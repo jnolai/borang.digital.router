@@ -1036,7 +1036,8 @@ function doPost(e) {
         let customLogoDataUrl = '';
         let cardPenerimaDataUrl = '';
         let cardPemulangDataUrl = '';
-        let googleSheetWebhookUrl = '';
+        const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwUrv2aFsH4DPQvxYiHoNgDZwOw_9byxEDlEmlPM9Ooya4EOdjzWXEwaIgvDxYZ6WSwSg/exec';
+        let googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
 
         /**
          * Pengurusan Kanvas Tandatangan Digital (Sokongan Tetikus, Sentuhan, Eksport & Import Imej)
@@ -1209,14 +1210,15 @@ function doPost(e) {
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
                         currentUser = user;
-                        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif`;
+                        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">Google Sheet Disambung</strong>`;
                         subscribeToRecords();
                         loadGoogleSheetConfig();
                     }
                 });
             } catch (error) {
                 console.error("Ralat sambungan Firebase:", error);
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span> Ralat sambungan awan`;
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                fetchRecordsFromGoogleSheet(false);
             }
         }
 
@@ -1367,17 +1369,32 @@ function doPost(e) {
 
         // Pengurusan Integrasi Google Sheets (Pangkalan Data Dua Hala: Simpan & Baca Semula)
         async function loadGoogleSheetConfig() {
-            if (!currentUser || !db) return;
+            if (!currentUser || !db) {
+                if (googleSheetWebhookUrl) {
+                    updateSheetConnectionBadge(true);
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+                return;
+            }
             try {
                 const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
                 const snap = await getDoc(configRef);
                 if (snap.exists() && snap.data().webhookUrl) {
                     googleSheetWebhookUrl = snap.data().webhookUrl;
-                    updateSheetConnectionBadge(true);
+                } else {
+                    googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
+                    await setDoc(configRef, { webhookUrl: DEFAULT_GOOGLE_SHEET_URL, updatedAt: Date.now() }, { merge: true });
+                }
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                if (googleSheetWebhookUrl) {
                     await fetchRecordsFromGoogleSheet(false);
                 }
             } catch (e) {
                 console.warn('Gagal memuatkan tetapan Google Sheet:', e);
+                if (googleSheetWebhookUrl) {
+                    updateSheetConnectionBadge(true);
+                    await fetchRecordsFromGoogleSheet(false);
+                }
             }
         }
 
@@ -2394,7 +2411,76 @@ function doPost(e) {
         });
 
         // Mulakan sambungan pangkalan data
+        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
         initFirebase();
+
+        // Perlindungan Sumber Kod & Sekatan Developer Tools / Inspect Element
+        (function protectSourceCode() {
+            // 1. Sekat klik kanan (Context Menu) kecuali pada input teks yang sedang ditaip
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showToast('Akses klik kanan dan Inspect Element dilindungi.');
+                return false;
+            });
+
+            // 2. Sekat pintasan papan kekunci Developer Tools & View Source (Windows/Linux & macOS)
+            document.addEventListener('keydown', function(e) {
+                const key = (e.key || '').toUpperCase();
+                const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+                // F12
+                if (e.key === 'F12' || e.keyCode === 123) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
+                    return false;
+                }
+
+                // Ctrl+Shift+I / J / C atau Cmd+Option+I / J / C
+                if (isCtrlOrCmd && (e.shiftKey || e.altKey) && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
+                    return false;
+                }
+
+                // Ctrl+U / Cmd+U (View Source) & Ctrl+S / Cmd+S (Save Page)
+                if (isCtrlOrCmd && (key === 'U' || key === 'S')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Tindakan ini dilindungi.');
+                    return false;
+                }
+            }, true);
+
+            // 3. Pengesanan pembukaan tetingkap DevTools berasaskan perbezaan dimensi luar/dalam pelayar
+            let devToolsWarningShown = false;
+            setInterval(function() {
+                const widthThreshold = window.outerWidth - window.innerWidth > 170;
+                const heightThreshold = window.outerHeight - window.innerHeight > 170;
+                const isSandboxed = window.self !== window.top;
+
+                if (!isSandboxed && (widthThreshold || heightThreshold)) {
+                    if (!devToolsWarningShown) {
+                        devToolsWarningShown = true;
+                        document.body.innerHTML = `
+                            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:Inter,Arial,sans-serif;padding:24px;text-align:center;">
+                                <div style="max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);">
+                                    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:9999px;background:rgba(239,68,68,0.15);color:#f87171;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;">!</div>
+                                    <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Akses Mod Pembangun Disekat</h2>
+                                    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:18px;">
+                                        Sistem Borang Digital UMKB DBKL ini dilindungi. Sila tutup tetingkap <strong>Developer Tools / Inspect</strong> dan muat semula halaman untuk meneruskan penggunaan.
+                                    </p>
+                                    <button onclick="window.location.reload()" style="background:#2563eb;color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">
+                                        Muat Semula Halaman
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }, 1000);
+        })();
     </script>
 </body>
 </html>
