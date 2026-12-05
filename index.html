@@ -848,7 +848,7 @@
             <div class="space-y-3 text-xs text-slate-700">
                 <div>
                     <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
-                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycbwUrv2aFsH4DPQvxYiHoNgDZwOw_9byxEDlEmlPM9Ooya4EOdjzWXEwaIgvDxYZ6WSwSg/exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
+                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
                 </div>
             </div>
 
@@ -896,8 +896,11 @@
         let customLogoDataUrl = '';
         let cardPenerimaDataUrl = '';
         let cardPemulangDataUrl = '';
+        
         const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwUrv2aFsH4DPQvxYiHoNgDZwOw_9byxEDlEmlPM9Ooya4EOdjzWXEwaIgvDxYZ6WSwSg/exec';
-        let googleSheetWebhookUrl = localStorage.getItem('umkb_google_sheet_url') || DEFAULT_GOOGLE_SHEET_URL;
+        let googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
+        localStorage.setItem('umkb_google_sheet_url', DEFAULT_GOOGLE_SHEET_URL);
+
         let autoSyncIntervalId = null;
         let syncCountdownSeconds = 60;
         let isSyncingNow = false;
@@ -1409,7 +1412,11 @@
                 }
             } catch (err) {
                 console.warn('Tidak dapat membaca GET daripada Google Sheet:', err);
-                if (notify) showToast('Gagal membaca dari Google Sheet.');
+                const selectEl = document.getElementById('routerPresetSelect');
+                if (selectEl && Object.keys(routerPresets).length === 0) {
+                    selectEl.innerHTML = '<option value="">-- GAGAL SAMBUNG KE SHEET ASET (SEMAK DEPLOY APPS SCRIPT) --</option>';
+                }
+                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan Apps Script di-deploy sebagai Anyone.');
             } finally {
                 isSyncingNow = false;
                 updateSheetConnectionBadge(true);
@@ -2207,7 +2214,7 @@
 
             return Object.keys(routerPresets).find(key => {
                 const p = routerPresets[key];
-                const isPresetCelcom = key.startsWith('CELCOM_');
+                const isPresetCelcom = String(p.devTagging || '').toUpperCase().includes('CELCOM') || String(p.perantiNama || '').toUpperCase().includes('CELCOM');
                 if (normSn && normalizeDeviceCode(p.devSn) === normSn) return true;
                 if (normImei && normalizeDeviceCode(p.devImei) === normImei) return true;
                 if (normTag && normalizeTaggingId(p.devTagging) === normTag && isCelcomTarget === isPresetCelcom) return true;
