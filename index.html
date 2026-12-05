@@ -180,7 +180,6 @@
                 background-color: transparent !important;
             }
 
-            /* Sembunyikan ikon kalendar semasa mencetak untuk kekemasan */
             input[type="date"]::-webkit-calendar-picker-indicator {
                 display: none;
                 -webkit-appearance: none;
@@ -208,7 +207,6 @@
 
     <!-- Bar Kawalan Atas & Navigasi Tab (Disembunyikan semasa cetakan) -->
     <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <!-- Bahagian Tajuk & Tab -->
         <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
@@ -298,7 +296,6 @@
             </div>
         </div>
 
-        <!-- Bar Carian Masa Nyata & Penapis Status -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
             <div class="md:col-span-7 relative">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
@@ -306,7 +303,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </span>
-                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Tagging ID (cth: UMKB ROUTER 5), atau IMEI..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Tagging ID, atau IMEI..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
             </div>
 
             <div class="md:col-span-5 flex bg-slate-100 p-1 rounded-lg">
@@ -322,7 +319,6 @@
             </div>
         </div>
 
-        <!-- Senarai Kad / Jadual Rekod -->
         <div id="recordsContainer" class="space-y-3">
             <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari awan...</div>
         </div>
@@ -333,11 +329,9 @@
         
         <!-- 1. Kepala Borang -->
         <header class="text-center mb-4">
-            <!-- Jata / Emblem Rasmi DBKL (Menggunakan fail logo.png di GitHub sebagai sumber utama) -->
             <div class="flex flex-col items-center justify-center mb-2 relative group">
                 <div id="logoWrapper" class="w-24 h-24 flex items-center justify-center">
                     <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
-                    <!-- SVG Jata Rasmi DBKL (Sandaran hanya jika fail logo.png tiada & luar talian) -->
                     <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-24 h-24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
                         <path d="M96 34 L82 40 L90 48 L104 45 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
@@ -382,7 +376,6 @@
                         <text x="130" y="264" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" letter-spacing="0.4">Dewan Bandaraya Kuala Lumpur</text>
                     </svg>
                 </div>
-                <!-- Butang tukar logo rasmi jika pengguna ingin muat naik imej logo sendiri -->
                 <label class="no-print mt-1 text-[11px] text-blue-600 hover:underline cursor-pointer">
                     <span>[Tukar Logo Rasmi]</span>
                     <input type="file" id="logoUploader" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
@@ -445,7 +438,7 @@
             </div>
         </section>
 
-        <!-- Pilihan Pantas Profil Router UMKB (CELCOM & MAXIS) - Disembunyikan semasa cetakan -->
+        <!-- Pilihan Profil Router UMKB (Ditarik Dinamik dari Sheet ASET) -->
         <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 text-blue-900 font-semibold">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -454,15 +447,7 @@
                 <span>Pilih Profil Router UMKB:</span>
             </div>
             <select id="routerPresetSelect" onchange="applyRouterPreset(this.value)" class="flex-1 min-w-[220px] bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
-                <option value="">-- SILA PILIH ROUTER YANG TERSEDIA --</option>
-                <option value="MAXIS_5">UMKB ROUTER 5 — MAXIS ROUTER ZTE 5G (S/N: 320535267050)</option>
-                <option value="MAXIS_4">UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G (S/N: 320535266775)</option>
-                <option value="MAXIS_3">UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G (S/N: 320535266789)</option>
-                <option value="MAXIS_2">UMKB ROUTER 2 — MAXIS ROUTER ZTE 5G (S/N: 320535266793)</option>
-                <option value="MAXIS_1">UMKB ROUTER 1 — MAXIS ROUTER ZTE 5G (S/N: 320535266928)</option>
-                <option value="CELCOM_3">UMKB ROUTER 3 — CELCOM ROUTER ZTE 5G (S/N: 320134565783)</option>
-                <option value="CELCOM_2">UMKB ROUTER 2/CELCOM — ZTE MC801A 5G (S/N: 320134565785)</option>
-                <option value="CELCOM_1">UMKB ROUTER 1/CELCOM — ZTE 5G (S/N: 32034565807)</option>
+                <option value="">-- MEMUATKAN SENARAI ROUTER DARI SHEET ASET... --</option>
             </select>
             <div id="routerAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
         </div>
@@ -479,41 +464,39 @@
                 <tbody>
                     <tr>
                         <td class="font-bold align-middle">
-                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase" aria-label="Nama Peranti">MAXIS
-ROUTER
-ZTE 5G</textarea>
+                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase" aria-label="Nama Peranti"></textarea>
                         </td>
                         <td class="p-2">
                             <div class="space-y-1 text-[13px] leading-tight">
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">MODEL</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devModel" value="MUS5120 5G GREY" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devModel" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">IMEI</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devImei" value="860155060113066" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devImei" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">TAGGING ID</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devTagging" value="UMKB ROUTER 5" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devTagging" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">S/N</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSn" value="320535267050" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devSn" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">NO PUK</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devPuk" value="31575173" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devPuk" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-28 font-medium">SIM KAD NO</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSim" value="896001230808836055" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devSim" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                             </div>
                         </td>
@@ -526,14 +509,12 @@ ZTE 5G</textarea>
         <section class="mb-3">
             <table class="official-table text-[13.5px]">
                 <tbody>
-                    <!-- Baris 1: Nama Pemohon -->
                     <tr>
                         <td class="w-[26%] font-medium">Nama Pemohon</td>
                         <td colspan="3" class="p-0">
                             <input type="text" id="namaPemohon" class="table-input" placeholder="Nama penuh pemohon">
                         </td>
                     </tr>
-                    <!-- Baris 2: Jawatan & Gred | No. Gaji -->
                     <tr>
                         <td class="font-medium">Jawatan &amp; Gred</td>
                         <td class="w-[34%] p-0">
@@ -544,21 +525,18 @@ ZTE 5G</textarea>
                             <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji">
                         </td>
                     </tr>
-                    <!-- Baris 3: Tujuan Kegunaan -->
                     <tr>
                         <td class="font-medium">Tujuan Kegunaan</td>
                         <td colspan="3" class="p-0">
                             <input type="text" id="tujuanKegunaan" class="table-input" placeholder="Nyatakan tujuan / program">
                         </td>
                     </tr>
-                    <!-- Baris 4: No. Telefon -->
                     <tr>
                         <td class="font-medium">No. Telefon</td>
                         <td colspan="3" class="p-0">
                             <input type="tel" id="noTelefon" class="table-input" placeholder="Cth: 012-3456789">
                         </td>
                     </tr>
-                    <!-- Baris 5: Tarikh Pinjam | Tarikh Pulang -->
                     <tr>
                         <td class="font-medium">Tarikh Pinjam</td>
                         <td class="p-0">
@@ -586,9 +564,7 @@ ZTE 5G</textarea>
                 <li>Dengan ini saya bertanggungjawab di atas sebarang kerosakan atau kehilangan barang ini.</li>
             </ol>
 
-            <!-- Dua Kotak Tandatangan Bersebelahan -->
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <!-- Kotak Kiri: Penerima -->
                 <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
@@ -608,7 +584,6 @@ ZTE 5G</textarea>
                         <input type="date" id="tarikhPenerima" class="form-input-line text-xs">
                     </div>
 
-                    <!-- Ruang Gambar Kad Pekerja (Penerima) -->
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
                         <div class="flex items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Penerima):</span>
@@ -629,7 +604,6 @@ ZTE 5G</textarea>
                     </div>
                 </div>
 
-                <!-- Kotak Kanan: Wakil UMKB (Penerimaan) -->
                 <div class="p-3 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
@@ -652,7 +626,6 @@ ZTE 5G</textarea>
             </div>
         </section>
 
-        <!-- Garisan Pemisah & Nota Pemulangan -->
         <hr class="border-t-[1.5px] border-black mt-4 mb-1">
         <p class="text-[12px] italic text-black mb-2">
             *Diisi oleh peminjam semasa pemulangan barang.
@@ -664,9 +637,7 @@ ZTE 5G</textarea>
                 PENGESAHAN PENERIMAAN BARANG OLEH UMKB
             </h4>
 
-            <!-- Dua Kotak Tandatangan Bersebelahan -->
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <!-- Kotak Kiri: Pemulang -->
                 <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
@@ -692,7 +663,6 @@ ZTE 5G</textarea>
                         </div>
                     </div>
 
-                    <!-- Ruang Gambar Kad Pekerja (Pemulang) -->
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
                         <div class="flex items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Pemulang):</span>
@@ -713,7 +683,6 @@ ZTE 5G</textarea>
                     </div>
                 </div>
 
-                <!-- Kotak Kanan: Wakil UMKB (Pemulangan) -->
                 <div class="p-3 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
@@ -756,7 +725,7 @@ ZTE 5G</textarea>
         </div>
     </div>
 
-    <!-- Modal Pengesahan Set Semula (Menggantikan confirm()) -->
+    <!-- Modal Pengesahan Set Semula -->
     <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
@@ -821,7 +790,6 @@ ZTE 5G</textarea>
                 </p>
             </div>
 
-            <!-- Ringkasan Butiran Disimpan -->
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-5 text-xs space-y-2">
                 <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
                     <span class="text-slate-500">Nama Pemohon:</span>
@@ -845,7 +813,6 @@ ZTE 5G</textarea>
                 </div>
             </div>
 
-            <!-- Butang Tindakan Pantas -->
             <div class="flex flex-col sm:flex-row gap-2">
                 <button type="button" onclick="closeSaveSuccessModal()" class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs cursor-pointer">
                     Tutup &amp; Kekal di Borang
@@ -860,7 +827,7 @@ ZTE 5G</textarea>
         </div>
     </div>
 
-    <!-- Modal Tetapan Integrasi Google Sheets (Apps Script Webhook) -->
+    <!-- Modal Tetapan Integrasi Google Sheets -->
     <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3 mb-3">
@@ -872,7 +839,7 @@ ZTE 5G</textarea>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
-                        <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan terus ke helaian Google Sheets.</p>
+                        <p class="text-xs text-slate-500">Hantar rekod &amp; tarik data aset terus dari Google Sheets.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeGoogleSheetModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
@@ -882,149 +849,7 @@ ZTE 5G</textarea>
                 <div>
                     <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
                     <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
-                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, baris data baharu akan terus ditambah ke dalam Google Sheet ini.</p>
                 </div>
-
-                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <summary class="font-semibold text-blue-700 cursor-pointer select-none">Panduan &amp; Kod Google Apps Script (Klik untuk buka)</summary>
-                    <ol class="list-decimal list-inside space-y-1 mt-2 text-[11px] text-slate-600 leading-relaxed">
-                        <li>Buka <strong>Google Sheets</strong> baharu &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
-                        <li>Padam kod sedia ada dan tampal kod di bawah, kemudian klik <strong>Save</strong>.</li>
-                        <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong>.</li>
-                        <li>Tetapkan <em>Execute as</em>: <strong>Me</strong> dan <em>Who has access</em>: <strong>Anyone</strong>, kemudian salin <strong>Web app URL</strong> ke ruangan di atas.</li>
-                    </ol>
-                    <div class="mt-2 relative">
-                        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-normal">function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheets()[0];
-  var lastRow = sheet.getLastRow();
-  if (lastRow &lt;= 1) {
-    return ContentService.createTextOutput(JSON.stringify({ records: [] })).setMimeType(ContentService.MimeType.JSON);
-  }
-  var maxCols = Math.max(sheet.getLastColumn(), 28);
-  var data = sheet.getRange(2, 1, lastRow - 1, maxCols).getDisplayValues();
-  var records = data.map(function(r) {
-    return {
-      id: String(r[0] || "").trim(),
-      updatedAtStr: String(r[1] || "").trim(),
-      status: String(r[2] || "Sedang Dipinjam").trim(),
-      unitBahagian: String(r[3] || "").trim(),
-      jabatan: String(r[4] || "").trim(),
-      perantiNama: String(r[5] || "").trim(),
-      devModel: String(r[6] || "").trim(),
-      devImei: String(r[7] || "").replace(/^'/, "").trim(),
-      devTagging: String(r[8] || "").trim(),
-      devSn: String(r[9] || "").replace(/^'/, "").trim(),
-      devPuk: String(r[10] || "").replace(/^'/, "").trim(),
-      devSim: String(r[11] || "").replace(/^'/, "").trim(),
-      namaPemohon: String(r[12] || "").trim(),
-      jawatanGred: String(r[13] || "").trim(),
-      noGaji: String(r[14] || "").trim(),
-      tujuanKegunaan: String(r[15] || "").trim(),
-      noTelefon: String(r[16] || "").replace(/^'/, "").trim(),
-      tarikhPinjam: String(r[17] || "").trim(),
-      tarikhPulang: String(r[18] || "").trim(),
-      namaPemulang: String(r[19] || "").trim(),
-      tarikhPemulang: String(r[20] || "").trim(),
-      ulasanUmkm: String(r[21] || "").trim(),
-      idCards: {
-        penerima: String(r[22] || "").trim(),
-        pemulang: String(r[23] || "").trim()
-      },
-      signatures: {
-        sigPenerima: String(r[24] || "").trim(),
-        sigUmkmTerima: String(r[25] || "").trim(),
-        sigPemulang: String(r[26] || "").trim(),
-        sigUmkmPulang: String(r[27] || "").trim()
-      },
-      source: "GoogleSheet"
-    };
-  }).filter(function(rec) { return rec.id !== "" || rec.namaPemohon !== ""; });
-  return ContentService.createTextOutput(JSON.stringify({ records: records.reverse() })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function saveBase64ToDrive(base64DataUrl, fileName) {
-  if (!base64DataUrl || base64DataUrl.indexOf("data:image") !== 0) return base64DataUrl || "";
-  try {
-    var parts = base64DataUrl.split(",");
-    var mimeType = parts[0].match(/:(.*?);/)[1];
-    var bytes = Utilities.base64Decode(parts[1]);
-    var blob = Utilities.newBlob(bytes, mimeType, fileName);
-    var folders = DriveApp.getFoldersByName("UMKB_ROUTER_LAMPIRAN");
-    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder("UMKB_ROUTER_LAMPIRAN");
-    var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return "https://lh3.googleusercontent.com/d/" + file.getId();
-  } catch (err) {
-    return base64DataUrl.length &lt; 45000 ? base64DataUrl : "";
-  }
-}
-
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheets()[0];
-  var data = JSON.parse(e.postData.contents);
-  if (data.action === "delete" &amp;&amp; data.recordId) {
-    var delLastRow = sheet.getLastRow();
-    if (delLastRow &gt; 1) {
-      var delIds = sheet.getRange(2, 1, delLastRow - 1, 1).getValues();
-      for (var d = 0; d &lt; delIds.length; d++) {
-        if (delIds[d][0] === data.recordId) {
-          sheet.deleteRow(d + 2);
-          return ContentService.createTextOutput(JSON.stringify({result: "deleted"})).setMimeType(ContentService.MimeType.JSON);
-        }
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify({result: "not_found"})).setMimeType(ContentService.MimeType.JSON);
-  }
-  var headers = [
-    "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT &amp; BAHAGIAN", "JABATAN",
-    "PERANTI", "MODEL", "IMEI", "TAGGING ID", "S/N", "NO PUK", "SIM KAD NO",
-    "NAMA PEMOHON", "JAWATAN &amp; GRED", "NO GAJI", "TUJUAN KEGUNAAN", "NO TELEFON",
-    "TARIKH PINJAM", "TARIKH PULANG", "NAMA PEMULANG", "TARIKH PEMULANG", "ULASAN UMKB",
-    "KAD PEKERJA PENERIMA", "KAD PEKERJA PEMULANG",
-    "TT PENERIMA", "TT UMKB TERIMA", "TT PEMULANG", "TT UMKB PULANG"
-  ];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#e2e8f0");
-  }
-  var cards = data.idCards || {};
-  var sigs = data.signatures || {};
-  var recTag = (data.recordId || "REC") + "_" + (data.noGaji || "STAFF");
-  var cardPenerimaUrl = saveBase64ToDrive(cards.penerima, recTag + "_KAD_PENERIMA.jpg");
-  var cardPemulangUrl = saveBase64ToDrive(cards.pemulang, recTag + "_KAD_PEMULANG.jpg");
-  var sig1Url = saveBase64ToDrive(sigs.sigPenerima, recTag + "_TT_PENERIMA.png");
-  var sig2Url = saveBase64ToDrive(sigs.sigUmkmTerima, recTag + "_TT_UMKB_TERIMA.png");
-  var sig3Url = saveBase64ToDrive(sigs.sigPemulang, recTag + "_TT_PEMULANG.png");
-  var sig4Url = saveBase64ToDrive(sigs.sigUmkmPulang, recTag + "_TT_UMKB_PULANG.png");
-
-  var rowValues = [
-    data.recordId || "", new Date().toLocaleString("ms-MY"), data.status, data.unitBahagian, data.jabatan,
-    (data.perantiNama || "").replace(/\n/g, " "), data.devModel, "'" + (data.devImei || ""), data.devTagging,
-    "'" + (data.devSn || ""), "'" + (data.devPuk || ""), "'" + (data.devSim || ""),
-    data.namaPemohon, data.jawatanGred, data.noGaji, data.tujuanKegunaan, "'" + (data.noTelefon || ""),
-    data.tarikhPinjam, data.tarikhPulang, data.namaPemulang, data.tarikhPemulang, data.ulasanUmkm,
-    cardPenerimaUrl, cardPemulangUrl, sig1Url, sig2Url, sig3Url, sig4Url
-  ];
-  var lastRow = sheet.getLastRow();
-  if (data.recordId &amp;&amp; lastRow &gt; 1) {
-    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-    for (var i = 0; i &lt; ids.length; i++) {
-      if (ids[i][0] === data.recordId) {
-        sheet.getRange(i + 2, 1, 1, rowValues.length).setValues([rowValues]);
-        return ContentService.createTextOutput(JSON.stringify({result: "updated"})).setMimeType(ContentService.MimeType.JSON);
-      }
-    }
-  }
-  sheet.appendRow(rowValues);
-  return ContentService.createTextOutput(JSON.stringify({result: "inserted"})).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-                        <button type="button" onclick="copyAppsScriptCode()" class="mt-1.5 px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-[11px] font-semibold cursor-pointer">
-                            Salin Kod Skrip
-                        </button>
-                    </div>
-                </details>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
@@ -1034,9 +859,6 @@ function doPost(e) {
                     </button>
                     <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">
                         🔄 Muat Dari Sheet
-                    </button>
-                    <button type="button" onclick="exportAllToCsv()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
-                        ⬇ Eksport Rekod
                     </button>
                 </div>
                 <div class="flex items-center gap-2">
@@ -1062,7 +884,6 @@ function doPost(e) {
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Konfigurasi Firebase daripada persekitaran
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 
@@ -1081,10 +902,8 @@ function doPost(e) {
         let syncCountdownSeconds = 60;
         let isSyncingNow = false;
         let lastSyncTimeStr = '';
+        let routerPresets = {};
 
-        /**
-         * Pengurusan Kanvas Tandatangan Digital (Sokongan Tetikus, Sentuhan, Eksport & Import Imej)
-         */
         const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
         const signaturePads = {};
 
@@ -1216,12 +1035,10 @@ function doPost(e) {
             }
         }
 
-        // Inisialisasi kanvas tandatangan
         canvasIds.forEach(id => {
             signaturePads[id] = new SignaturePad(id);
         });
 
-        // Laraskan semula kanvas semasa saiz skrin berubah
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
@@ -1234,7 +1051,6 @@ function doPost(e) {
             }, 250);
         });
 
-        // Inisialisasi Firebase Auth & Firestore (jika persekitaran menyokong) + Pangkalan Data Google Sheet
         async function initFirebase() {
             if (!firebaseConfig) {
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
@@ -1268,7 +1084,6 @@ function doPost(e) {
             }
         }
 
-        // Langgan perubahan rekod masa nyata dari Firestore
         function subscribeToRecords() {
             if (!currentUser || !db) return;
 
@@ -1279,7 +1094,6 @@ function doPost(e) {
                     items.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Susun mengikut masa dikemaskini / dicipta paling baharu di atas
                 items.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
                 allRecords = items;
 
@@ -1292,7 +1106,41 @@ function doPost(e) {
             });
         }
 
-        // Kumpul semua data dari borang
+        function populateRouterDropdownFromAssets(assetsList) {
+            const selectEl = document.getElementById('routerPresetSelect');
+            if (!selectEl) return;
+
+            const currentVal = selectEl.value;
+            routerPresets = {};
+
+            if (!Array.isArray(assetsList) || assetsList.length === 0) {
+                selectEl.innerHTML = '<option value="">-- TIADA DATA ROUTER DALAM SHEET ASET --</option>';
+                return;
+            }
+
+            let optionsHtml = '<option value="">-- SILA PILIH ROUTER YANG TERSEDIA --</option>';
+            assetsList.forEach((asset, idx) => {
+                const key = asset.key || `ASET_${idx + 1}`;
+                routerPresets[key] = {
+                    label: asset.label || `${asset.devTagging} — ${asset.perantiNama.replace(/\n/g, ' ')} (S/N: ${asset.devSn})`,
+                    perantiNama: asset.perantiNama || 'ROUTER 5G',
+                    devModel: asset.devModel || '',
+                    devImei: asset.devImei || '',
+                    devTagging: asset.devTagging || '',
+                    devSn: asset.devSn || '',
+                    devPuk: asset.devPuk || '',
+                    devSim: asset.devSim || ''
+                };
+                optionsHtml += `<option value="${escapeHtml(key)}">${escapeHtml(routerPresets[key].label)}</option>`;
+            });
+
+            selectEl.innerHTML = optionsHtml;
+            if (currentVal && routerPresets[currentVal]) {
+                selectEl.value = currentVal;
+            }
+            updateRouterAvailabilityOptions(!currentEditingId);
+        }
+
         function collectFormData() {
             const tarikhPulangVal = document.getElementById('tarikhPulang').value;
             const tarikhPemulangVal = document.getElementById('tarikhPemulang').value;
@@ -1300,7 +1148,6 @@ function doPost(e) {
             const sigPemulangData = signaturePads['sigPemulang'].toDataURL();
             const sigUmkmPulangData = signaturePads['sigUmkmPulang'].toDataURL();
 
-            // Tentukan status secara automatik berdasarkan maklumat pemulangan
             const isReturned = Boolean(
                 tarikhPulangVal ||
                 tarikhPemulangVal ||
@@ -1347,7 +1194,6 @@ function doPost(e) {
             };
         }
 
-        // Simpan atau Kemaskini Rekod ke Firestore & Google Sheets
         window.saveFormRecord = async function() {
             const data = collectFormData();
 
@@ -1363,7 +1209,6 @@ function doPost(e) {
                 return;
             }
 
-            // Semak jika router ini sedang dipinjam oleh rekod lain semasa daftar pinjaman baharu
             if (!currentEditingId) {
                 const activeLoan = findActiveLoanForDevice(data.devSn, data.devImei, data.devTagging);
                 if (activeLoan) {
@@ -1409,7 +1254,6 @@ function doPost(e) {
                     }
                 }
 
-                // Kemaskini senarai memori tempatan serta-merta supaya router dikunci tanpa menunggu kelewatan rangkaian
                 const localRecordObj = {
                     id: savedRecordId,
                     ...data,
@@ -1425,7 +1269,6 @@ function doPost(e) {
                 updateRouterAvailabilityOptions();
                 renderRecordsList();
 
-                // Hantar juga ke pangkalan data Google Sheets sekiranya disambungkan
                 const sheetSynced = await syncRecordToGoogleSheet({
                     recordId: savedRecordId,
                     ...data
@@ -1446,7 +1289,6 @@ function doPost(e) {
             }
         };
 
-        // Pengurusan Integrasi Google Sheets (Pangkalan Data Dua Hala: Simpan & Baca Semula)
         async function loadGoogleSheetConfig() {
             if (!currentUser || !db) {
                 if (googleSheetWebhookUrl) {
@@ -1496,7 +1338,6 @@ function doPost(e) {
                 clearInterval(autoSyncIntervalId);
             }
             syncCountdownSeconds = 60;
-            // Segerak automatik dari Google Sheet setiap 1 minit (60 saat) dengan kiraan masa nyata
             autoSyncIntervalId = setInterval(() => {
                 if (!googleSheetWebhookUrl) return;
                 if (document.hidden) return;
@@ -1510,7 +1351,6 @@ function doPost(e) {
                 }
             }, 1000);
 
-            // Segerak serta-merta apabila pengguna kembali membuka tab pelayar
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden && googleSheetWebhookUrl) {
                     syncCountdownSeconds = 60;
@@ -1528,12 +1368,16 @@ function doPost(e) {
             isSyncingNow = true;
             updateSheetConnectionBadge(true);
             try {
-                if (notify) showToast('Menyegerakkan rekod dari Google Sheet...');
+                if (notify) showToast('Menyegerakkan rekod & aset dari Google Sheet...');
                 const cacheBustUrl = googleSheetWebhookUrl + (googleSheetWebhookUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
                 const response = await fetch(cacheBustUrl, { method: 'GET', cache: 'no-store' });
                 const result = await response.json();
+
+                if (result && Array.isArray(result.assets)) {
+                    populateRouterDropdownFromAssets(result.assets);
+                }
+
                 if (result && Array.isArray(result.records)) {
-                    // Gabungkan rekod Google Sheet dengan rekod sedia ada tanpa pendua ID
                     const mapById = new Map();
                     allRecords.forEach(item => mapById.set(item.id, item));
                     result.records.forEach(sheetRec => {
@@ -1561,11 +1405,11 @@ function doPost(e) {
                     document.getElementById('recordCountBadge').textContent = allRecords.length;
                     updateRouterAvailabilityOptions();
                     renderRecordsList();
-                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
+                    if (notify) showToast(`Berjaya memuatkan aset & ${result.records.length} rekod!`);
                 }
             } catch (err) {
-                console.warn('Tidak dapat membaca GET daripada Google Sheet (pastikan doGet telah di-deploy):', err);
-                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan kod doGet telah di-deploy.');
+                console.warn('Tidak dapat membaca GET daripada Google Sheet:', err);
+                if (notify) showToast('Gagal membaca dari Google Sheet.');
             } finally {
                 isSyncingNow = false;
                 updateSheetConnectionBadge(true);
@@ -1588,7 +1432,7 @@ function doPost(e) {
         window.saveGoogleSheetWebhook = async function() {
             const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
             if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
-                showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
+                showToast('Sila masukkan URL Web App Google Apps Script yang sah.');
                 return;
             }
             googleSheetWebhookUrl = urlVal;
@@ -1611,17 +1455,13 @@ function doPost(e) {
             }
         };
 
-        // Muatkan Rekod dari Senarai ke dalam Borang A4 (Untuk Lihat / Proses Pemulangan)
         window.loadRecordIntoForm = function(recordId) {
             const record = allRecords.find(r => r.id === recordId);
             if (!record) return;
 
             currentEditingId = record.id;
-
-            // Tukar ke paparan tab borang dahulu supaya dimensi kanvas tepat
             switchTab('form');
 
-            // Isi semua medan teks dan tarikh
             document.getElementById('unitBahagian').value = record.unitBahagian || '';
             const jabatanSelect = document.getElementById('jabatan');
             if (record.jabatan && !Array.from(jabatanSelect.options).some(opt => opt.value.toUpperCase() === record.jabatan.toUpperCase())) {
@@ -1632,8 +1472,8 @@ function doPost(e) {
             }
             const matchedJabatanOpt = Array.from(jabatanSelect.options).find(opt => opt.value.toUpperCase() === (record.jabatan || '').toUpperCase());
             jabatanSelect.value = matchedJabatanOpt ? matchedJabatanOpt.value : (record.jabatan || '');
-            // Format semula nama peranti jika datang dalam satu baris dari Google Sheet
-            let formattedPeranti = record.perantiNama || 'MAXIS\nROUTER\nZTE 5G';
+
+            let formattedPeranti = record.perantiNama || '';
             if (!formattedPeranti.includes('\n')) {
                 formattedPeranti = formattedPeranti.replace(/\s+/g, '\n');
             }
@@ -1658,7 +1498,6 @@ function doPost(e) {
             document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
             document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
 
-            // Padankan dropdown profil router dengan rekod yang dibuka (dibenarkan dalam mod kemaskini)
             updateRouterAvailabilityOptions();
             const matchedPresetKey = findPresetKeyByDevice(record.devSn, record.devImei, record.devTagging);
             const presetSelect = document.getElementById('routerPresetSelect');
@@ -1666,7 +1505,6 @@ function doPost(e) {
                 presetSelect.value = matchedPresetKey || '';
             }
 
-            // Pulihkan logo jika ada, atau kembalikan ke fail logo.png di GitHub
             const customImg = document.getElementById('customLogoImg');
             const defaultSvg = document.getElementById('defaultDbklEmblem');
             if (record.customLogo) {
@@ -1681,12 +1519,10 @@ function doPost(e) {
                 defaultSvg.classList.add('hidden');
             }
 
-            // Pulihkan gambar kad pekerja (Penerima & Pemulang) jika ada
             const savedCards = record.idCards || {};
             setIdCardPreview('penerima', savedCards.penerima || '');
             setIdCardPreview('pemulang', savedCards.pemulang || '');
 
-            // Pulihkan kesemua 4 tandatangan digital
             const sigs = record.signatures || {};
             setTimeout(() => {
                 canvasIds.forEach(id => {
@@ -1697,10 +1533,9 @@ function doPost(e) {
 
             updateFormModeUI(record.id, record.status);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`Rekod "${record.namaPemohon}" dimuatkan. Sila lengkapkan bahagian pemulangan.`);
+            showToast(`Rekod "${record.namaPemohon}" dimuatkan.`);
         };
 
-        // Kemaskini UI Bar Tindakan Borang (Mod Baru vs Mod Kemaskini/Pemulangan)
         function updateFormModeUI(recordId, status) {
             const banner = document.getElementById('editingModeBanner');
             const btnText = document.getElementById('saveRecordBtnText');
@@ -1711,7 +1546,7 @@ function doPost(e) {
                     : 'bg-amber-100 text-amber-800';
                 banner.innerHTML = `
                     <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>
-                    <span class="text-slate-600 hidden sm:inline">Tandatangan asal dipelihara. Sila isi bahagian pemulangan &amp; simpan.</span>
+                    <span class="text-slate-600 hidden sm:inline">Sila isi bahagian pemulangan &amp; simpan.</span>
                 `;
                 btnText.textContent = "Kemaskini / Simpan Pemulangan";
             } else {
@@ -1723,7 +1558,6 @@ function doPost(e) {
             }
         }
 
-        // Tukar Tab antara Borang A4 dan Senarai Rekod
         window.switchTab = function(tabName) {
             const formContainer = document.getElementById('formContainer');
             const formActionBar = document.getElementById('formActionBar');
@@ -1741,7 +1575,6 @@ function doPost(e) {
                 tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer";
                 tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5";
 
-                // Laraskan resolusi kanvas selepas paparan dibuka semula
                 setTimeout(() => {
                     canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution());
                 }, 40);
@@ -1757,7 +1590,6 @@ function doPost(e) {
             }
         };
 
-        // Tetapkan Penapis Status di Tab Senarai Rekod
         window.setStatusFilter = function(status) {
             currentStatusFilter = status;
             const btns = {
@@ -1777,7 +1609,6 @@ function doPost(e) {
             renderRecordsList();
         };
 
-        // Papar Senarai Rekod yang Ditapis & Dicari
         window.renderRecordsList = function() {
             const container = document.getElementById('recordsContainer');
             const queryText = (document.getElementById('searchInput').value || '').toLowerCase().trim();
@@ -1876,7 +1707,6 @@ function doPost(e) {
             }).join('');
         };
 
-        // Fungsi Pemadaman Rekod dengan Modal
         window.confirmDeleteRecord = function(id, name) {
             recordIdToDelete = id;
             document.getElementById('deleteTargetName').textContent = name;
@@ -1924,14 +1754,12 @@ function doPost(e) {
             }
         };
 
-        // Fungsi Kosongkan Kanvas Individu
         window.clearCanvas = function(id) {
             if (signaturePads[id]) {
                 signaturePads[id].clear();
             }
         };
 
-        // Fungsi Muat Naik / Ambil Gambar Kad Pekerja (Dengan Pemampatan Automatik untuk Pangkalan Data & Google Sheet)
         window.handleIdCardUpload = function(event, role) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1962,7 +1790,7 @@ function doPost(e) {
 
                     const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
                     setIdCardPreview(role, compressedDataUrl);
-                    showToast(`Gambar Kad Pekerja (${role === 'penerima' ? 'Penerima' : 'Pemulang'}) berjaya dimuat naik.`);
+                    showToast(`Gambar Kad Pekerja berjaya dimuat naik.`);
                 };
                 img.src = e.target.result;
             };
@@ -2000,7 +1828,6 @@ function doPost(e) {
             if (inputEl) inputEl.value = '';
         };
 
-        // Fungsi Muat Naik Logo Rasmi Tersuai
         window.handleLogoUpload = function(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2018,7 +1845,6 @@ function doPost(e) {
             reader.readAsDataURL(file);
         };
 
-        // Fungsi Utiliti Format Tarikh & Keselamatan HTML
         function formatDisplayDate(isoDate) {
             if (!isoDate) return '-';
             const parts = isoDate.split('-');
@@ -2034,14 +1860,12 @@ function doPost(e) {
                 .replace(/"/g, '&quot;');
         }
 
-        // Fungsi Cetakan / Simpan PDF (Dikunci ketat kepada saiz A4 Portrait 1 muka surat)
         window.printDocument = async function() {
             const namaPemohon = (document.getElementById('namaPemohon').value || 'Peminjam').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
             const filename = 'Borang_Router_UMKB_' + namaPemohon + '.pdf';
 
             showToast('Menyediakan dokumen 1 helaian A4 Portrait...');
 
-            // 1. Cuba cetak melalui window.print() dahulu jika bukan dalam iframe
             let printTriggered = false;
             try {
                 const isSandboxedIframe = window.self !== window.top;
@@ -2074,10 +1898,9 @@ function doPost(e) {
                     }
                 }
             } catch (e) {
-                console.warn('Tetingkap cetakan disekat, beralih ke muat turun PDF A4 Portrait terus:', e);
+                console.warn('Tetingkap cetakan disekat:', e);
             }
 
-            // 2. Jana & Muat Turun Fail PDF 1 Helaian A4 Portrait terus menggunakan html2pdf
             if (!printTriggered && typeof html2pdf !== 'undefined') {
                 try {
                     const wrapper = document.createElement('div');
@@ -2100,12 +1923,10 @@ function doPost(e) {
                     exportElement.style.background = '#ffffff';
                     exportElement.style.color = '#000000';
                     exportElement.style.boxShadow = 'none';
-                    exportElement.style.transformOrigin = 'top left';
 
                     wrapper.appendChild(exportElement);
                     document.body.appendChild(wrapper);
 
-                    // Ukur ketinggian sebenar & kecilkan skala secara automatik jika melebihi 1 helaian A4 (1115px pada 96 DPI)
                     const maxPageHeightPx = 1110;
                     const actualHeight = exportElement.scrollHeight;
                     if (actualHeight > maxPageHeightPx) {
@@ -2119,24 +1940,13 @@ function doPost(e) {
                         margin: [0, 0, 0, 0],
                         filename: filename,
                         image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: {
-                            scale: 2,
-                            useCORS: true,
-                            logging: false,
-                            width: 794,
-                            height: 1122,
-                            windowWidth: 794
-                        },
-                        jsPDF: {
-                            unit: 'mm',
-                            format: 'a4',
-                            orientation: 'portrait'
-                        }
+                        html2canvas: { scale: 2, useCORS: true, logging: false, width: 794, height: 1122 },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                     };
 
                     await html2pdf().set(opt).from(wrapper).save();
                     document.body.removeChild(wrapper);
-                    showToast('PDF 1 helaian A4 "' + filename + '" berjaya dimuat turun!');
+                    showToast('PDF berjaya dimuat turun!');
                 } catch (err) {
                     console.error('Ralat menjana PDF:', err);
                     window.print();
@@ -2146,15 +1956,12 @@ function doPost(e) {
             }
         };
 
-        // Fungsi pembantu untuk menyalin borang beserta susun atur padat 1 helaian A4 Portrait
         function cloneFormForExport() {
             const original = document.getElementById('formContainer');
             const clone = original.cloneNode(true);
 
-            // Buang semua elemen .no-print dalam salinan
             clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
-            // Padatkan jarak menegak supaya selesa muat 1 muka surat A4
             const header = clone.querySelector('header');
             if (header) {
                 header.style.marginBottom = '6px';
@@ -2185,7 +1992,6 @@ function doPost(e) {
                 cell.style.fontSize = '12px';
             });
 
-            // Paksa grid tandatangan sentiasa bersebelahan (2 kolum A4 Portrait) walaupun dijana dari skrin telefon
             clone.querySelectorAll('.sig-box').forEach(box => {
                 box.style.display = 'grid';
                 box.style.gridTemplateColumns = '1fr 1fr';
@@ -2205,13 +2011,11 @@ function doPost(e) {
                 });
             });
 
-            // Padatkan kotak pratonton kad pekerja semasa cetakan/PDF
             clone.querySelectorAll('#cardBoxPenerima, #cardBoxPemulang').forEach(box => {
                 box.style.height = '54px';
                 box.style.background = '#ffffff';
             });
 
-            // Tukar semua input, select & textarea kepada teks statik supaya paparan cetakan/PDF kemas
             const origInputs = Array.from(original.querySelectorAll('input, textarea, select')).filter(el => !el.closest('.no-print') && !el.classList.contains('no-print'));
             const cloneInputs = clone.querySelectorAll('input, textarea, select');
             origInputs.forEach((origEl, idx) => {
@@ -2235,7 +2039,6 @@ function doPost(e) {
                 cloneEl.replaceWith(span);
             });
 
-            // Tukar setiap kanvas tandatangan kepada elemen <img> supaya imej tandatangan tidak kosong
             canvasIds.forEach(id => {
                 const origCanvas = document.getElementById(id);
                 const cloneCanvas = clone.querySelector(`#${id}`);
@@ -2252,7 +2055,6 @@ function doPost(e) {
             return clone;
         }
 
-        // Kawalan Modal Pengesahan Borang Baru
         window.openResetModal = function() {
             const modal = document.getElementById('resetModal');
             modal.classList.remove('hidden');
@@ -2265,7 +2067,6 @@ function doPost(e) {
             modal.classList.remove('flex');
         };
 
-        // Kawalan Modal Popup Pengesahan Rekod Telah Disimpan
         window.openSaveSuccessModal = function(data, isUpdate = false, sheetSynced = false) {
             const modal = document.getElementById('saveSuccessModal');
             const titleEl = document.getElementById('saveModalTitle');
@@ -2278,8 +2079,8 @@ function doPost(e) {
 
             titleEl.textContent = isUpdate ? 'Rekod Telah Dikemaskini & Disimpan!' : 'Rekod Telah Disimpan!';
             subtitleEl.textContent = data.status === 'Telah Dipulangkan'
-                ? 'Pengesahan pemulangan router dan tandatangan digital telah berjaya direkodkan.'
-                : 'Maklumat pinjaman router dan tandatangan digital telah berjaya disimpan ke dalam sistem.';
+                ? 'Pengesahan pemulangan router telah berjaya direkodkan.'
+                : 'Maklumat pinjaman router telah berjaya disimpan ke dalam sistem.';
 
             nameEl.textContent = data.namaPemohon || '-';
             const deptInfo = [data.noGaji ? `No. Gaji: ${data.noGaji}` : '', data.jabatan || data.unitBahagian].filter(Boolean).join(' • ');
@@ -2358,101 +2159,14 @@ function doPost(e) {
             }
         };
 
-        // Senarai Profil Router UMKB (Maxis & Celcom) lengkap daripada dokumen rasmi UMKB
-        const routerPresets = {
-            MAXIS_5: {
-                label: 'UMKB ROUTER 5 — MAXIS ROUTER ZTE 5G (S/N: 320535267050)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '860155060113066',
-                devTagging: 'UMKB ROUTER 5',
-                devSn: '320535267050',
-                devPuk: '31575173',
-                devSim: '896001230808836055'
-            },
-            MAXIS_4: {
-                label: 'UMKB ROUTER 4 — MAXIS ROUTER ZTE 5G (S/N: 320535266775)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '860155060110310',
-                devTagging: 'UMKB ROUTER 4',
-                devSn: '320535266775',
-                devPuk: '27771252',
-                devSim: '896001230808836048'
-            },
-            MAXIS_3: {
-                label: 'UMKB ROUTER 3 — MAXIS ROUTER ZTE 5G (S/N: 320535266789)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '860155060110450',
-                devTagging: 'UMKB ROUTER 3',
-                devSn: '320535266789',
-                devPuk: '18232551',
-                devSim: '8960012308088636584'
-            },
-            MAXIS_2: {
-                label: 'UMKB ROUTER 2 — MAXIS ROUTER ZTE 5G (S/N: 320535266793)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '860155060110492',
-                devTagging: 'UMKB ROUTER 2',
-                devSn: '320535266793',
-                devPuk: '32110463',
-                devSim: '8960012308088636576'
-            },
-            MAXIS_1: {
-                label: 'UMKB ROUTER 1 — MAXIS ROUTER ZTE 5G (S/N: 320535266928)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '860155060111847',
-                devTagging: 'UMKB ROUTER 1',
-                devSn: '320535266928',
-                devPuk: '83401464',
-                devSim: '896001230808863568'
-            },
-            CELCOM_3: {
-                label: 'UMKB ROUTER 3 — CELCOM ROUTER ZTE 5G (S/N: 320134565783)',
-                perantiNama: 'CELCOM\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '863671049826179',
-                devTagging: 'UMKB ROUTER 3',
-                devSn: '320134565783',
-                devPuk: '31575173',
-                devSim: '896001230808836055'
-            },
-            CELCOM_2: {
-                label: 'UMKB ROUTER 2/CELCOM — ZTE MC801A 5G (S/N: 320134565785)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MDM-ZTE-MC801A 5G CPE-UNI',
-                devImei: '863671049826195',
-                devTagging: 'UMKB ROUTER 2/CELCOM',
-                devSn: '320134565785',
-                devPuk: '06543036',
-                devSim: '896019220287432000'
-            },
-            CELCOM_1: {
-                label: 'UMKB ROUTER 1/CELCOM — ZTE 5G (S/N: 32034565807)',
-                perantiNama: 'MAXIS\nROUTER\nZTE 5G',
-                devModel: 'MUS5120 5G GREY',
-                devImei: '863671049826419',
-                devTagging: 'UMKB ROUTER 1/CELCOM',
-                devSn: '32034565807',
-                devPuk: '31669542',
-                devSim: '896019220287432000'
-            }
-        };
-
-        // Normalisasi nilai nombor siri / IMEI (buang simbol petikan tunggal atau ruang kosong)
         function normalizeDeviceCode(val) {
             return String(val || '').replace(/^'+/, '').replace(/\s+/g, '').toUpperCase();
         }
 
-        // Normalisasi Tagging ID supaya padanan UMKB ROUTER 1 - 5 sentiasa tepat
         function normalizeTaggingId(val) {
             return String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
         }
 
-        // Semak sama ada sesuatu rekod telah dipulangkan (mengambil kira variasi huruf besar/kecil & tarikh pulang)
         function isRecordReturned(rec) {
             if (!rec) return false;
             const statusUpper = String(rec.status || '').trim().toUpperCase();
@@ -2462,7 +2176,6 @@ function doPost(e) {
             return false;
         }
 
-        // Cari rekod pinjaman aktif bagi sesuatu unit router (padanan S/N, IMEI dan Tagging ID)
         function findActiveLoanForDevice(sn, imei, tagging, perantiNama = '') {
             const normSn = normalizeDeviceCode(sn);
             const normImei = normalizeDeviceCode(imei);
@@ -2478,11 +2191,8 @@ function doPost(e) {
                 const recTag = normalizeTaggingId(rec.devTagging);
                 const isRecCelcom = recTag.includes('CELCOM') || String(rec.perantiNama || '').toUpperCase().includes('CELCOM');
 
-                // 1. Padanan tepat S/N atau IMEI
                 if (normSn && recSn && normSn === recSn) return true;
                 if (normImei && recImei && normImei === recImei) return true;
-
-                // 2. Padanan Tagging ID (termasuk UMKB ROUTER 1 hingga 5 yang ditulis manual di Google Sheet)
                 if (normTag && recTag && normTag === recTag && isCelcomTarget === isRecCelcom) return true;
 
                 return false;
@@ -2505,7 +2215,6 @@ function doPost(e) {
             }) || '';
         }
 
-        // Kemaskini senarai dropdown router: kunci (disable) unit yang sedang dipinjam
         function updateRouterAvailabilityOptions(selectFirstAvailable = false) {
             const selectEl = document.getElementById('routerPresetSelect');
             const hintEl = document.getElementById('routerAvailabilityHint');
@@ -2546,7 +2255,6 @@ function doPost(e) {
                 }
             }
 
-            // Jika pilihan semasa kini sedang dipinjam (atau diminta pilih unit tersedia pertama)
             const currentOpt = Array.from(selectEl.options).find(o => o.value === previousVal);
             if ((selectFirstAvailable || !previousVal || (currentOpt && currentOpt.disabled)) && !currentEditingId) {
                 if (firstAvailableKey) {
@@ -2593,7 +2301,6 @@ function doPost(e) {
             }
         };
 
-        // Papar pemberitahuan ringkas (Toast)
         window.showToast = function(message) {
             const toast = document.getElementById('toastNotification');
             toast.textContent = message;
@@ -2607,7 +2314,6 @@ function doPost(e) {
         async function syncRecordToGoogleSheet(data) {
             if (!googleSheetWebhookUrl) return false;
             try {
-                // Sertakan gambar Kad Pekerja (Penerima & Pemulang) dan Tandatangan Digital dalam penghantaran ke Google Sheet
                 const payload = { ...data };
                 delete payload.customLogo;
 
@@ -2623,17 +2329,6 @@ function doPost(e) {
                 return false;
             }
         }
-
-        window.copyAppsScriptCode = function() {
-            const codeText = document.getElementById('appsScriptCodeBlock').textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Kod Google Apps Script berjaya disalin!');
-        };
 
         window.exportAllToCsv = function() {
             if (!allRecords || allRecords.length === 0) {
@@ -2667,10 +2362,9 @@ function doPost(e) {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Fail CSV sedia untuk dibuka dalam Google Sheets!');
+            showToast('Fail CSV sedia untuk dibuka!');
         };
 
-        // Muat turun fail Templat Google Sheets siap dengan tajuk lajur & baris contoh
         window.downloadGoogleSheetTemplate = function() {
             const headers = [
                 'ID REKOD', 'MASA KEMASKINI', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN',
@@ -2682,7 +2376,7 @@ function doPost(e) {
                 'CONTOH-001', '03/12/2026 10:30:00', 'Sedang Dipinjam', 'UNIT MAKLUMAT KEWANGAN BERKOMPUTER', 'JABATAN KEWANGAN',
                 'MAXIS ROUTER ZTE 5G', 'MUS5120 5G GREY', "'860155060113066", 'UMKB ROUTER 5',
                 "'320535267050", "'31575173", "'896001230808836055",
-                'AHMAD BIN ALI', 'PENOLONG PEGAWAI TADBIR N29', '12345', 'MESYUARAT LUAR / PROGRAM DBKL',
+                'AHMAD BIN ALI', 'PENOLONG PEGAWAI TADBIR N29', '12345', 'MESYUARAT LUAR',
                 "'012-3456789", '2026-12-03', '', '', '', ''
             ];
             const escapeCsv = (val) => `"${String(val || '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
@@ -2697,10 +2391,9 @@ function doPost(e) {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Templat Google Sheet berjaya dimuat turun!');
+            showToast('Templat berjaya dimuat turun!');
         };
 
-        // Segerakkan Tarikh Penerima & Tarikh Wakil UMKB secara automatik apabila Tarikh Pinjam diisi
         window.syncTarikhPenerimaanFromPinjam = function(tarikhVal) {
             const penerimaEl = document.getElementById('tarikhPenerima');
             const umkbTerimaEl = document.getElementById('tarikhUmkmTerima');
@@ -2708,7 +2401,6 @@ function doPost(e) {
             if (umkbTerimaEl) umkbTerimaEl.value = tarikhVal || '';
         };
 
-        // Segerakkan Tarikh Pemulang & Tarikh Wakil UMKB (Pemulangan) secara automatik apabila Tarikh Pulang diisi
         window.syncTarikhPemulanganFromPulang = function(tarikhVal) {
             const pemulangEl = document.getElementById('tarikhPemulang');
             const umkbPulangEl = document.getElementById('tarikhUmkmPulang');
@@ -2716,7 +2408,6 @@ function doPost(e) {
             if (umkbPulangEl) umkbPulangEl.value = tarikhVal || '';
         };
 
-        // Tukar nilai input teks kepada HURUF BESAR secara masa nyata semasa pengguna menaip
         document.querySelectorAll('#formContainer input[type="text"], #formContainer input[type="tel"], #formContainer textarea').forEach(el => {
             el.addEventListener('input', function() {
                 const start = this.selectionStart;
@@ -2728,77 +2419,39 @@ function doPost(e) {
             });
         });
 
-        // Mulakan sambungan pangkalan data & penyegerakan automatik setiap 1 minit
         updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
         startAutoSyncTimer();
         initFirebase();
 
-        // Perlindungan Sumber Kod & Sekatan Developer Tools / Inspect Element
         (function protectSourceCode() {
-            // 1. Sekat klik kanan (Context Menu)
             document.addEventListener('contextmenu', function(e) {
                 e.preventDefault();
-                showToast('Akses klik kanan dan Inspect Element dilindungi.');
+                showToast('Akses dikawal dan dilindungi.');
                 return false;
             });
 
-            // 2. Sekat pintasan papan kekunci Developer Tools & View Source (Windows/Linux & macOS)
             document.addEventListener('keydown', function(e) {
                 const key = (e.key || '').toUpperCase();
                 const isCtrlOrCmd = e.ctrlKey || e.metaKey;
 
-                // F12
                 if (e.key === 'F12' || e.keyCode === 123) {
                     e.preventDefault();
                     e.stopPropagation();
-                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
                     return false;
                 }
 
-                // Ctrl+Shift+I / J / C atau Cmd+Option+I / J / C
                 if (isCtrlOrCmd && (e.shiftKey || e.altKey) && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) {
                     e.preventDefault();
                     e.stopPropagation();
-                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
                     return false;
                 }
 
-                // Ctrl+U / Cmd+U (View Source) & Ctrl+S / Cmd+S (Save Page)
                 if (isCtrlOrCmd && (key === 'U' || key === 'S')) {
                     e.preventDefault();
                     e.stopPropagation();
-                    showToast('Tindakan ini dilindungi.');
                     return false;
                 }
             }, true);
-
-            // 3. Pengesanan pembukaan tetingkap DevTools berasaskan perbezaan dimensi luar/dalam pelayar
-            let devToolsWarningShown = false;
-            setInterval(function() {
-                const widthThreshold = window.outerWidth - window.innerWidth > 170;
-                const heightThreshold = window.outerHeight - window.innerHeight > 170;
-                const isSandboxed = window.self !== window.top;
-
-                if (!isSandboxed && (widthThreshold || heightThreshold)) {
-                    if (!devToolsWarningShown) {
-                        devToolsWarningShown = true;
-                        document.body.innerHTML = `
-                            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:Inter,Arial,sans-serif;padding:24px;text-align:center;">
-                                <div style="max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);">
-                                    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:9999px;background:rgba(239,68,68,0.15);color:#f87171;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;">!</div>
-                                    <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Akses Mod Pembangun Disekat</h2>
-                                    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:18px;">
-                                        Sistem Borang Digital UMKB DBKL ini dilindungi. Sila tutup tetingkap <strong>Developer Tools / Inspect</strong> dan muat semula halaman untuk meneruskan penggunaan.
-                                    </p>
-                                    <button onclick="window.location.reload()" style="background:#2563eb;color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">
-                                        Muat Semula Halaman
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                }
-            }, 1000);
         })();
     </script>
 </body>
