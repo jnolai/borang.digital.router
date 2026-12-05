@@ -882,7 +882,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
@@ -899,7 +899,6 @@
         
         const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwUrv2aFsH4DPQvxYiHoNgDZwOw_9byxEDlEmlPM9Ooya4EOdjzWXEwaIgvDxYZ6WSwSg/exec';
         let googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
-        localStorage.setItem('umkb_google_sheet_url', DEFAULT_GOOGLE_SHEET_URL);
 
         let autoSyncIntervalId = null;
         let syncCountdownSeconds = 60;
@@ -1257,28 +1256,13 @@
                     }
                 }
 
-                const localRecordObj = {
-                    id: savedRecordId,
-                    ...data,
-                    updatedAt: now
-                };
-                const existingIdx = allRecords.findIndex(r => r.id === savedRecordId);
-                if (existingIdx >= 0) {
-                    allRecords[existingIdx] = { ...allRecords[existingIdx], ...localRecordObj };
-                } else {
-                    allRecords.unshift(localRecordObj);
-                }
-                document.getElementById('recordCountBadge').textContent = allRecords.length;
-                updateRouterAvailabilityOptions();
-                renderRecordsList();
-
                 const sheetSynced = await syncRecordToGoogleSheet({
                     recordId: savedRecordId,
                     ...data
                 });
 
                 if (sheetSynced) {
-                    setTimeout(() => fetchRecordsFromGoogleSheet(false), 1500);
+                    await fetchRecordsFromGoogleSheet(false);
                 }
 
                 updateFormModeUI(currentEditingId, data.status);
@@ -1305,7 +1289,6 @@
                 const snap = await getDoc(configRef);
                 if (snap.exists() && snap.data().webhookUrl) {
                     googleSheetWebhookUrl = snap.data().webhookUrl;
-                    localStorage.setItem('umkb_google_sheet_url', googleSheetWebhookUrl);
                 } else if (!googleSheetWebhookUrl) {
                     googleSheetWebhookUrl = DEFAULT_GOOGLE_SHEET_URL;
                     await setDoc(configRef, { webhookUrl: DEFAULT_GOOGLE_SHEET_URL, updatedAt: Date.now() }, { merge: true });
@@ -1443,7 +1426,6 @@
                 return;
             }
             googleSheetWebhookUrl = urlVal;
-            localStorage.setItem('umkb_google_sheet_url', urlVal);
             if (currentUser && db) {
                 try {
                     const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
@@ -1743,11 +1725,8 @@
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({ action: 'delete', recordId: targetId })
                     });
+                    await fetchRecordsFromGoogleSheet(false);
                 }
-                allRecords = allRecords.filter(r => r.id !== targetId);
-                document.getElementById('recordCountBadge').textContent = allRecords.length;
-                updateRouterAvailabilityOptions();
-                renderRecordsList();
 
                 if (currentEditingId === targetId) {
                     confirmResetForm(true);
