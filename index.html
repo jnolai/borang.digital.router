@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Borang Akuan Penerimaan Router - UMKB DBKL</title>
     <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,10 +11,22 @@
     <!-- Fon Google: Inter & Arial fallback untuk dokumen rasmi -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --paper-max-w: 210mm;
+            --paper-pad-desktop: 15mm 18mm;
+        }
+
+        html {
+            overflow-x: clip;
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
             font-family: 'Inter', Arial, sans-serif;
             background-color: #f1f5f9;
             color: #000000;
+            overflow-x: clip;
+            min-height: 100dvh;
         }
 
         /* Pastikan semua medan teks & pilihan pada borang menggunakan HURUF BESAR */
@@ -23,6 +35,7 @@
         #formContainer textarea,
         #formContainer select {
             text-transform: uppercase;
+            min-width: 0;
         }
 
         #formContainer input::placeholder {
@@ -32,13 +45,14 @@
         /* Gaya Kertas A4 pada skrin desktop */
         .a4-paper {
             width: 100%;
-            max-width: 210mm;
+            max-width: var(--paper-max-w);
             min-height: 297mm;
             margin: 0 auto;
             background: #ffffff;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            padding: 15mm 18mm;
+            padding: var(--paper-pad-desktop);
             box-sizing: border-box;
+            overflow-x: clip;
         }
 
         /* Gaya Garisan Input & Jadual Rasmi */
@@ -48,9 +62,11 @@
             background: transparent;
             outline: none;
             width: 100%;
+            min-width: 0;
             padding: 2px 4px;
             font-size: 13.5px;
             color: #000000;
+            font-variant-numeric: tabular-nums;
         }
 
         .form-input-line:focus {
@@ -60,6 +76,7 @@
 
         .official-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
         }
 
@@ -68,20 +85,37 @@
             border: 1px solid #000000;
             padding: 5px 8px;
             vertical-align: middle;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .table-input {
             width: 100%;
+            min-width: 0;
             border: none;
             background: transparent;
             outline: none;
             padding: 3px 6px;
             font-size: 13.5px;
             color: #000000;
+            font-variant-numeric: tabular-nums;
         }
 
         .table-input:focus {
             background-color: #f0f9ff;
+        }
+
+        .spec-row {
+            display: grid;
+            grid-template-columns: 7.25rem 0.75rem minmax(0, 1fr);
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .spec-value {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-variant-numeric: tabular-nums;
         }
 
         /* Kanvas Tandatangan */
@@ -93,10 +127,53 @@
             display: block;
         }
 
+        .sig-box {
+            break-inside: avoid;
+        }
+
         @media (max-width: 640px) {
+            body {
+                padding-left: max(0.5rem, env(safe-area-inset-left));
+                padding-right: max(0.5rem, env(safe-area-inset-right));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            }
+
             .a4-paper {
-                padding: 16px;
+                padding: 14px 12px;
                 min-height: auto;
+                border-radius: 0.75rem;
+            }
+
+            .official-table th,
+            .official-table td {
+                padding: 5px 6px;
+                font-size: 12.5px;
+            }
+
+            /* Elak auto-zoom pada pelayar mudah alih ketika fokus input */
+            #formContainer input[type="text"],
+            #formContainer input[type="tel"],
+            #formContainer input[type="date"],
+            #formContainer textarea,
+            #formContainer select,
+            .form-input-line,
+            .table-input {
+                font-size: 16px;
+            }
+
+            .spec-row {
+                grid-template-columns: 6.25rem 0.65rem minmax(0, 1fr);
+                font-size: 12.5px;
+            }
+
+            .sig-canvas {
+                height: 124px;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 900px) {
+            .a4-paper {
+                padding: 12mm 14mm;
             }
         }
 
@@ -167,6 +244,11 @@
                 font-size: 12px !important;
             }
 
+            .spec-row {
+                grid-template-columns: 6.75rem 0.7rem minmax(0, 1fr) !important;
+                font-size: 12px !important;
+            }
+
             .sig-canvas {
                 height: 68px !important;
             }
@@ -208,14 +290,14 @@
     <!-- Bar Kawalan Atas & Navigasi Tab (Disembunyikan semasa cetakan) -->
     <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Sistem Borang Digital Router (UMKB)</h1>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">Sistem Borang Digital Router (UMKB)</h1>
                     <p id="connectionStatus" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span>
                         Menyambung ke pangkalan data...
@@ -224,7 +306,7 @@
             </div>
 
             <!-- Navigasi Tab Utama -->
-            <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto">
+            <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto shrink-0">
                 <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer">
                     Borang Pinjaman / Pemulangan
                 </button>
@@ -237,28 +319,28 @@
 
         <!-- Bar Tindakan Khusus untuk Tab Borang -->
         <div id="formActionBar" class="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-            <div id="editingModeBanner" class="flex items-center gap-2 text-xs">
-                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
-                <span class="text-slate-500 hidden sm:inline">Isi maklumat &amp; tandatangan penerimaan.</span>
+            <div id="editingModeBanner" class="flex items-center gap-2 text-xs min-w-0">
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold shrink-0">Mod: Borang Baru</span>
+                <span class="text-slate-500 hidden sm:inline truncate">Isi maklumat &amp; tandatangan penerimaan.</span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                 <button type="button" onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
                     Borang Baru (Reset)
                 </button>
 
                 <button type="button" id="saveRecordBtn" onclick="saveFormRecord()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                     </svg>
-                    <span id="saveRecordBtnText">Simpan Rekod Pinjaman</span>
+                    <span id="saveRecordBtnText" class="truncate">Simpan Rekod Pinjaman</span>
                 </button>
 
-                <button type="button" onclick="printDocument()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" onclick="printDocument()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
                     Cetak / PDF
@@ -274,12 +356,12 @@
                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Rekod Pinjaman &amp; Pemulangan Router</h2>
                 <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, Tagging ID atau IMEI untuk memproses pemulangan.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 self-stretch sm:self-auto">
                 <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
                     <span>🔄 Segerak Sekarang</span>
                 </button>
                 <button type="button" onclick="openGoogleSheetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <span>Tetapan DB</span>
@@ -290,7 +372,7 @@
                 <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
                     <span>⬇ Eksport CSV</span>
                 </button>
-                <button type="button" onclick="startNewFormFromRecords()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                <button type="button" onclick="startNewFormFromRecords()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
                     + Daftar Pinjaman Baru
                 </button>
             </div>
@@ -303,7 +385,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </span>
-                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Tagging ID, atau IMEI..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Tagging ID, atau IMEI..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
             </div>
 
             <div class="md:col-span-5 flex bg-slate-100 p-1 rounded-lg">
@@ -396,16 +478,16 @@
 
         <!-- 2. Maklumat Jabatan -->
         <section class="mb-4 text-[13.5px]">
-            <div class="grid grid-cols-12 items-center gap-y-1.5">
-                <label for="unitBahagian" class="col-span-4 sm:col-span-3 font-medium text-black">Unit &amp; Bahagian</label>
-                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
-                    <span class="font-bold">:</span>
+            <div class="grid grid-cols-12 items-center gap-y-2">
+                <label for="unitBahagian" class="col-span-12 sm:col-span-3 font-medium text-black">Unit &amp; Bahagian</label>
+                <div class="col-span-12 sm:col-span-9 flex items-center gap-2 min-w-0">
+                    <span class="font-bold hidden sm:inline">:</span>
                     <input type="text" id="unitBahagian" class="form-input-line" placeholder="Masukkan Unit & Bahagian...">
                 </div>
 
-                <label for="jabatan" class="col-span-4 sm:col-span-3 font-medium text-black">Jabatan</label>
-                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
-                    <span class="font-bold">:</span>
+                <label for="jabatan" class="col-span-12 sm:col-span-3 font-medium text-black">Jabatan</label>
+                <div class="col-span-12 sm:col-span-9 flex items-center gap-2 min-w-0">
+                    <span class="font-bold hidden sm:inline">:</span>
                     <select id="jabatan" class="form-input-line bg-transparent cursor-pointer">
                         <option value="">-- Sila Pilih Jabatan --</option>
                         <option value="Pejabat Pengurusan Tertinggi">Pejabat Pengurusan Tertinggi</option>
@@ -439,14 +521,14 @@
         </section>
 
         <!-- Pilihan Profil Router UMKB (Ditarik Dinamik dari Sheet ASET) -->
-        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5 text-blue-900 font-semibold">
+        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 text-blue-900 font-semibold shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                 </svg>
                 <span>Pilih Profil Router UMKB:</span>
             </div>
-            <select id="routerPresetSelect" onchange="applyRouterPreset(this.value)" class="flex-1 min-w-[220px] bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+            <select id="routerPresetSelect" onchange="applyRouterPreset(this.value)" class="w-full sm:flex-1 min-w-0 bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
                 <option value="">-- MEMUATKAN SENARAI ROUTER DARI SHEET ASET... --</option>
             </select>
             <div id="routerAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
@@ -457,8 +539,8 @@
             <table class="official-table text-[13.5px]">
                 <thead>
                     <tr>
-                        <th class="w-[26%] text-center font-bold bg-white">Peranti</th>
-                        <th class="w-[74%] text-center font-bold bg-white">Maklumat</th>
+                        <th class="w-[28%] sm:w-[26%] text-center font-bold bg-white">Peranti</th>
+                        <th class="w-[72%] sm:w-[74%] text-center font-bold bg-white">Maklumat</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -468,35 +550,35 @@
                         </td>
                         <td class="p-2">
                             <div class="space-y-1 text-[13px] leading-tight">
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">MODEL</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devModel" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">MODEL</span>
+                                    <span>:</span>
+                                    <input type="text" id="devModel" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">IMEI</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devImei" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">IMEI</span>
+                                    <span>:</span>
+                                    <input type="text" id="devImei" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">TAGGING ID</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devTagging" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">TAGGING ID</span>
+                                    <span>:</span>
+                                    <input type="text" id="devTagging" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">S/N</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSn" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">S/N</span>
+                                    <span>:</span>
+                                    <input type="text" id="devSn" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">NO PUK</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devPuk" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">NO PUK</span>
+                                    <span>:</span>
+                                    <input type="text" id="devPuk" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-28 font-medium">SIM KAD NO</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSim" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="spec-row">
+                                    <span class="font-medium">SIM KAD NO</span>
+                                    <span>:</span>
+                                    <input type="text" id="devSim" class="spec-value font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                             </div>
                         </td>
@@ -510,7 +592,7 @@
             <table class="official-table text-[13.5px]">
                 <tbody>
                     <tr>
-                        <td class="w-[26%] font-medium">Nama Pemohon</td>
+                        <td class="w-[32%] sm:w-[26%] font-medium">Nama Pemohon</td>
                         <td colspan="3" class="p-0">
                             <input type="text" id="namaPemohon" class="table-input" placeholder="Nama penuh pemohon">
                         </td>
@@ -521,7 +603,7 @@
                             <input type="text" id="jawatanGred" class="table-input" placeholder="Cth: Penolong Pegawai Tadbir N29">
                         </td>
                         <td class="w-[17%] font-medium">No. Gaji</td>
-                        <td class="w-[23%] p-0">
+                        <td class="w-[17%] sm:w-[23%] p-0">
                             <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji">
                         </td>
                     </tr>
@@ -565,7 +647,7 @@
             </ol>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
+                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative min-w-0">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
                         <button type="button" onclick="clearCanvas('sigPenerima')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
@@ -585,7 +667,7 @@
                     </div>
 
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
-                        <div class="flex items-center justify-between gap-1 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Penerima):</span>
                             <div class="no-print flex items-center gap-1">
                                 <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
@@ -604,7 +686,7 @@
                     </div>
                 </div>
 
-                <div class="p-3 flex flex-col justify-between relative">
+                <div class="p-3 flex flex-col justify-between relative min-w-0">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
                         <button type="button" onclick="clearCanvas('sigUmkmTerima')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
@@ -638,7 +720,7 @@
             </h4>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
+                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative min-w-0">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
                         <button type="button" onclick="clearCanvas('sigPemulang')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
@@ -664,7 +746,7 @@
                     </div>
 
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
-                        <div class="flex items-center justify-between gap-1 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Pemulang):</span>
                             <div class="no-print flex items-center gap-1">
                                 <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
@@ -683,7 +765,7 @@
                     </div>
                 </div>
 
-                <div class="p-3 flex flex-col justify-between relative">
+                <div class="p-3 flex flex-col justify-between relative min-w-0">
                     <div class="flex justify-between items-center no-print mb-1">
                         <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
                         <button type="button" onclick="clearCanvas('sigUmkmPulang')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
@@ -713,9 +795,9 @@
     </main>
 
     <!-- Bar Kawalan Bawah (Disembunyikan semasa cetakan) -->
-    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
+    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 px-1">
         <p>Tip: Simpan rekod selepas peminjam menandatangani borang supaya mudah dicari semasa pemulangan.</p>
-        <div class="flex items-center gap-2">
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
             <button type="button" onclick="saveFormRecord()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition cursor-pointer">
                 Simpan Rekod
             </button>
@@ -792,23 +874,23 @@
 
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-5 text-xs space-y-2">
                 <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500">Nama Pemohon:</span>
-                    <span id="savedSummaryName" class="font-bold text-slate-800 text-right">-</span>
+                    <span class="text-slate-500 shrink-0">Nama Pemohon:</span>
+                    <span id="savedSummaryName" class="font-bold text-slate-800 text-right break-words">-</span>
                 </div>
                 <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500">No. Gaji / Jabatan:</span>
-                    <span id="savedSummaryDept" class="font-medium text-slate-700 text-right">-</span>
+                    <span class="text-slate-500 shrink-0">No. Gaji / Jabatan:</span>
+                    <span id="savedSummaryDept" class="font-medium text-slate-700 text-right break-words">-</span>
                 </div>
                 <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500">Peranti / Tagging ID:</span>
-                    <span id="savedSummaryDevice" class="font-bold text-slate-800 text-right">-</span>
+                    <span class="text-slate-500 shrink-0">Peranti / Tagging ID:</span>
+                    <span id="savedSummaryDevice" class="font-bold text-slate-800 text-right break-words">-</span>
                 </div>
                 <div class="flex justify-between items-center gap-2">
-                    <span class="text-slate-500">Status Rekod:</span>
+                    <span class="text-slate-500 shrink-0">Status Rekod:</span>
                     <span id="savedSummaryStatusBadge" class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">Sedang Dipinjam</span>
                 </div>
                 <div class="flex justify-between items-center gap-2 pt-1 border-t border-slate-200/70">
-                    <span class="text-slate-500">Integrasi DB:</span>
+                    <span class="text-slate-500 shrink-0">Integrasi DB:</span>
                     <span id="savedSummarySheetStatus" class="font-semibold text-slate-600 text-right">Belum disambung</span>
                 </div>
             </div>
@@ -848,7 +930,7 @@
             <div class="space-y-3 text-xs text-slate-700">
                 <div>
                     <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
-                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
+                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-sm">
                 </div>
             </div>
 
@@ -874,7 +956,7 @@
     </div>
 
     <!-- Notifikasi Toast -->
-    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 max-w-[calc(100vw-2rem)] bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
         Tindakan berjaya.
     </div>
 
@@ -932,7 +1014,7 @@
 
                 this.canvas.width = rect.width * dpr;
                 this.canvas.height = rect.height * dpr;
-                this.ctx.scale(dpr, dpr);
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
                 this.ctx.strokeStyle = '#0f172a';
                 this.ctx.lineWidth = 2.0;
@@ -1042,7 +1124,7 @@
         });
 
         let resizeTimeout;
-        window.addEventListener('resize', () => {
+        const scheduleCanvasRefresh = () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
                 canvasIds.forEach(id => {
@@ -1050,8 +1132,14 @@
                         signaturePads[id].setupCanvasResolution();
                     }
                 });
-            }, 250);
-        });
+            }, 200);
+        };
+
+        window.addEventListener('resize', scheduleCanvasRefresh);
+        window.addEventListener('orientationchange', scheduleCanvasRefresh);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', scheduleCanvasRefresh);
+        }
 
         async function initFirebase() {
             if (!firebaseConfig) {
@@ -1534,14 +1622,14 @@
                     ? 'bg-emerald-100 text-emerald-800'
                     : 'bg-amber-100 text-amber-800';
                 banner.innerHTML = `
-                    <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>
-                    <span class="text-slate-600 hidden sm:inline">Sila isi bahagian pemulangan &amp; simpan.</span>
+                    <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold shrink-0">Mod Kemaskini (${escapeHtml(status)})</span>
+                    <span class="text-slate-600 hidden sm:inline truncate">Sila isi bahagian pemulangan &amp; simpan.</span>
                 `;
                 btnText.textContent = "Kemaskini / Simpan Pemulangan";
             } else {
                 banner.innerHTML = `
-                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
-                    <span class="text-slate-500 hidden sm:inline">Isi maklumat &amp; tandatangan penerimaan.</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold shrink-0">Mod: Borang Baru</span>
+                    <span class="text-slate-500 hidden sm:inline truncate">Isi maklumat &amp; tandatangan penerimaan.</span>
                 `;
                 btnText.textContent = "Simpan Rekod Pinjaman";
             }
@@ -1648,9 +1736,9 @@
                 return `
                     <div class="border border-slate-200 hover:border-blue-300 rounded-xl p-4 bg-white shadow-2xs transition">
                         <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
-                            <div>
-                                <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(rec.namaPemohon || 'Tanpa Nama')}</h3>
-                                <p class="text-xs text-slate-500">
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 break-words">${escapeHtml(rec.namaPemohon || 'Tanpa Nama')}</h3>
+                                <p class="text-xs text-slate-500 break-words">
                                     No. Gaji: <strong class="text-slate-700">${escapeHtml(rec.noGaji || '-')}</strong> • ${escapeHtml(unitJabatan)}
                                 </p>
                             </div>
@@ -1658,19 +1746,19 @@
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 mb-3">
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-slate-400 block text-[11px]">Tagging ID</span>
-                                <span class="font-semibold text-slate-800">${escapeHtml(rec.devTagging || '-')}</span>
+                                <span class="font-semibold text-slate-800 break-words">${escapeHtml(rec.devTagging || '-')}</span>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-slate-400 block text-[11px]">Model / IMEI</span>
                                 <span class="font-medium text-slate-700 truncate block" title="${escapeHtml(rec.devImei || '')}">${escapeHtml(rec.devModel || '-')}</span>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-slate-400 block text-[11px]">Tarikh Pinjam</span>
                                 <span class="font-medium text-slate-700">${formatDisplayDate(rec.tarikhPinjam)}</span>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-slate-400 block text-[11px]">Tarikh Pulang</span>
                                 <span class="font-medium ${isReturned ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${formatDisplayDate(rec.tarikhPulang || rec.tarikhPemulang)}</span>
                             </div>
@@ -1682,11 +1770,11 @@
                                 ${hasCardPenerima ? '<span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded font-medium">🪪 Kad Penerima</span>' : ''}
                                 ${hasCardPemulang ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-medium">🪪 Kad Pemulang</span>' : ''}
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                                 <button type="button" onclick="confirmDeleteRecord('${rec.id}', '${escapeHtml(rec.namaPemohon || 'rekod ini').replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
                                     Padam
                                 </button>
-                                <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
+                                <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
                                     ${isReturned ? 'Lihat / Cetak Borang' : 'Proses Pemulangan / Lihat'}
                                 </button>
                             </div>
@@ -1870,8 +1958,9 @@
                             '@page{size:A4 portrait;margin:7mm 10mm;}' +
                             'html,body{width:210mm;height:282mm;max-height:282mm;overflow:hidden;margin:0 auto;padding:0;font-family:Arial,sans-serif;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
                             '.a4-export-sheet{width:100%;padding:2mm 4mm;box-sizing:border-box;background:#fff;font-size:12px;line-height:1.25;}' +
-                            '.official-table{width:100%;border-collapse:collapse;}' +
-                            '.official-table th,.official-table td{border:1px solid #000;padding:3px 6px;vertical-align:middle;font-size:12px;}' +
+                            '.official-table{width:100%;table-layout:fixed;border-collapse:collapse;}' +
+                            '.official-table th,.official-table td{border:1px solid #000;padding:3px 6px;vertical-align:middle;font-size:12px;overflow-wrap:anywhere;}' +
+                            '.spec-row{display:grid;grid-template-columns:6.75rem 0.7rem minmax(0,1fr);align-items:center;gap:0.2rem;}' +
                             '.sig-box{border:1px dashed #666;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;}' +
                             '.sig-box > div:first-child{border-bottom:none !important;border-right:1px dashed #666 !important;}' +
                             '</style>' +
