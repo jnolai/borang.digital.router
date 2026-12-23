@@ -282,7 +282,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span>Tetapan Google Sheet</span>
+                    <span>Tetapan DB</span>
                 </button>
                 <button type="button" onclick="downloadGoogleSheetTemplate()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
                     <span>📄 Templat Sheet</span>
@@ -808,7 +808,7 @@
                     <span id="savedSummaryStatusBadge" class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">Sedang Dipinjam</span>
                 </div>
                 <div class="flex justify-between items-center gap-2 pt-1 border-t border-slate-200/70">
-                    <span class="text-slate-500">Integrasi Google Sheet:</span>
+                    <span class="text-slate-500">Integrasi DB:</span>
                     <span id="savedSummarySheetStatus" class="font-semibold text-slate-600 text-right">Belum disambung</span>
                 </div>
             </div>
@@ -827,7 +827,7 @@
         </div>
     </div>
 
-    <!-- Modal Tetapan Integrasi Google Sheets -->
+    <!-- Modal Tetapan Integrasi DB -->
     <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3 mb-3">
@@ -838,8 +838,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
-                        <p class="text-xs text-slate-500">Hantar rekod &amp; tarik data aset terus dari Google Sheets.</p>
+                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke DB</h3>
+                        <p class="text-xs text-slate-500">Hantar rekod &amp; tarik data aset terus dari DB.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeGoogleSheetModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
@@ -858,7 +858,7 @@
                         📄 Templat Kosong
                     </button>
                     <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">
-                        🔄 Muat Dari Sheet
+                        🔄 Muat Dari DB
                     </button>
                 </div>
                 <div class="flex items-center gap-2">
@@ -866,7 +866,7 @@
                         Batal
                     </button>
                     <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">
-                        Simpan &amp; Sambung Sheet
+                        Simpan &amp; Sambung DB
                     </button>
                 </div>
             </div>
@@ -1298,7 +1298,7 @@
                     await fetchRecordsFromGoogleSheet(false);
                 }
             } catch (e) {
-                console.warn('Gagal memuatkan tetapan Google Sheet:', e);
+                console.warn('Gagal memuatkan tetapan DB:', e);
                 if (googleSheetWebhookUrl) {
                     updateSheetConnectionBadge(true);
                     await fetchRecordsFromGoogleSheet(false);
@@ -1313,9 +1313,9 @@
                 const syncText = isSyncingNow
                     ? 'Menyegerak...'
                     : (lastSyncTimeStr ? `${lastSyncTimeStr} • Seterusnya: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">Google Sheet</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Pangkalan Data Aktif • <strong class="text-emerald-700">DB</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
             } else {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> Google Sheet Belum Disambung`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> DB Belum Disambung`;
             }
         }
 
@@ -1354,7 +1354,7 @@
             isSyncingNow = true;
             updateSheetConnectionBadge(true);
             try {
-                if (notify) showToast('Menyegerakkan rekod & aset dari Google Sheet...');
+                if (notify) showToast('Menyegerakkan rekod & aset dari DB...');
                 const cacheBustUrl = googleSheetWebhookUrl + (googleSheetWebhookUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
                 const response = await fetch(cacheBustUrl, { method: 'GET', cache: 'no-store' });
                 const result = await response.json();
@@ -1394,12 +1394,12 @@
                     if (notify) showToast(`Berjaya memuatkan aset & ${result.records.length} rekod!`);
                 }
             } catch (err) {
-                console.warn('Tidak dapat membaca GET daripada Google Sheet:', err);
+                console.warn('Tidak dapat membaca GET daripada DB:', err);
                 const selectEl = document.getElementById('routerPresetSelect');
                 if (selectEl && Object.keys(routerPresets).length === 0) {
                     selectEl.innerHTML = '<option value="">-- GAGAL SAMBUNG KE SHEET ASET (SEMAK DEPLOY APPS SCRIPT) --</option>';
                 }
-                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan Apps Script di-deploy sebagai Anyone.');
+                if (notify) showToast('Gagal membaca dari DB. Pastikan Apps Script di-deploy sebagai Anyone.');
             } finally {
                 isSyncingNow = false;
                 updateSheetConnectionBadge(true);
@@ -1431,16 +1431,16 @@
                     const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'google_sheet');
                     await setDoc(configRef, { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
                 } catch (e) {
-                    console.error('Ralat menyimpan URL Google Sheet:', e);
+                    console.error('Ralat menyimpan URL DB:', e);
                 }
             }
             updateSheetConnectionBadge(Boolean(urlVal));
             closeGoogleSheetModal();
             if (urlVal) {
-                showToast('Pangkalan data Google Sheet disambungkan!');
+                showToast('Pangkalan data DB disambungkan!');
                 await fetchRecordsFromGoogleSheet(true);
             } else {
-                showToast('Sambungan Google Sheet dinyahaktifkan.');
+                showToast('Sambungan DB dinyahaktifkan.');
             }
         };
 
@@ -2081,13 +2081,13 @@
             }
 
             if (sheetSynced) {
-                sheetStatusEl.textContent = '✓ Dihantar ke Google Sheet';
+                sheetStatusEl.textContent = '✓ Dihantar ke DB';
                 sheetStatusEl.className = 'font-semibold text-emerald-700 text-right';
             } else if (googleSheetWebhookUrl) {
                 sheetStatusEl.textContent = '⚠ Cuba semula nanti';
                 sheetStatusEl.className = 'font-semibold text-amber-600 text-right';
             } else {
-                sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL Sheet</button>`;
+                sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL DB</button>`;
             }
 
             modal.classList.remove('hidden');
@@ -2311,7 +2311,7 @@
                 });
                 return true;
             } catch (err) {
-                console.error('Gagal menghantar data ke Google Sheet:', err);
+                console.error('Gagal menghantar data ke DB:', err);
                 return false;
             }
         }
